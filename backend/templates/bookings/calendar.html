@@ -1,85 +1,110 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% trans "Calendar" %}{% endblock %}
 {% block content %}
-{% trans "New booking" as t_new %}{% trans "No bookings" as t_none %}
-<div x-data="calendar()" x-init="init()" class="max-w-3xl mx-auto">
-  <div class="flex items-center justify-between gap-2 mb-3">
-    <button @click="go(-1)" class="px-4 py-2 bg-white rounded-lg shadow text-xl">‹</button>
-    <div class="flex flex-wrap items-center justify-center gap-2">
-      <select x-model.number="m" @change="jump()" class="border rounded-lg px-2 py-2 bg-white font-semibold">
-        <template x-for="(n, i) in monthNames" :key="i"><option :value="i" x-text="n" :selected="i === m"></option></template></select>
-      <select x-model.number="y" @change="jump()" class="border rounded-lg px-2 py-2 bg-white font-semibold">
-        <template x-for="yr in years" :key="yr"><option :value="yr" x-text="yr" :selected="yr === y"></option></template></select>
-      <button @click="goToday()" class="px-3 py-2 bg-teal-600 text-white rounded-lg text-sm">{% trans "Today" %}</button>
+<link rel="stylesheet" href="{% static 'css/booking-calendar.css' %}">
+<script src="{% static 'js/booking-calendar.js' %}"></script>
+<section class="booking-calendar" x-data="calendar($el)" x-init="load()" x-cloak
+         lang="{{ LANGUAGE_CODE|default:'en' }}" data-calendar-url="/api/v1/calendar/" data-booking-base="/bookings/" data-new-url="/bookings/new/">
+  <header class="bc-hero">
+    <div>
+      <h1>{% trans "Booking calendar" %}</h1>
+      <p x-ref="heading" tabindex="-1" aria-live="polite" x-text="title"></p>
     </div>
-    <button @click="go(1)" class="px-4 py-2 bg-white rounded-lg shadow text-xl">›</button>
-  </div>
-  <div class="flex flex-wrap gap-3 text-xs mb-2">
-    <template x-for="h in halls" :key="h.id"><span class="flex items-center gap-1"><i class="w-3 h-3 rounded-full inline-block" :style="'background:'+h.colour"></i><span x-text="h.name"></span></span></template>
-  </div>
-  <div class="bg-white rounded-xl shadow p-2">
-    <div class="grid grid-cols-7 text-center text-xs text-slate-500 mb-1"><template x-for="w in weekdays"><div x-text="w"></div></template></div>
-    <div class="grid grid-cols-7 gap-1">
-      <template x-for="c in cells" :key="c.key">
-        <button @click="c.date && pick(c)" :class="[c.date ? 'bg-slate-50 hover:bg-teal-50' : '', c.date && c.date===selected ? 'ring-2 ring-teal-600' : '', c.date===today ? 'border border-teal-600' : '']"
-                class="h-14 md:h-20 rounded-md p-1 text-left flex flex-col" :disabled="!c.date">
-          <span class="text-xs" x-text="c.day"></span>
-          <span class="flex flex-wrap gap-0.5 mt-auto"><template x-for="b in c.items" :key="b.id"><i class="w-2.5 h-2.5 rounded-full" :style="'background:'+b.colour"></i></template></span>
-        </button>
-      </template>
+    <a class="bc-new" :href="newUrl">{% trans "+ New booking" %}</a>
+  </header>
+
+  <div class="bc-toolbar">
+    <div class="bc-controls">
+      <button type="button" @click="go(-1)" aria-label="{% trans "Previous period" %}">‹</button>
+      <button type="button" @click="choose(today)">{% trans "Today" %}</button>
+      <button type="button" @click="go(1)" aria-label="{% trans "Next period" %}">›</button>
+    </div>
+    <div class="bc-controls bc-views" role="group" aria-label="{% trans "Calendar view" %}">
+      <button type="button" @click="setView('month')" :aria-pressed="view === 'month'">{% trans "Month" %}</button>
+      <button type="button" @click="setView('week')" :aria-pressed="view === 'week'">{% trans "Week" %}</button>
+      <button type="button" @click="setView('day')" :aria-pressed="view === 'day'">{% trans "Day" %}</button>
+    </div>
+    <div class="bc-controls">
+      <input type="date" :value="date" @change="choose($event.target.value)" aria-label="{% trans "Go to date" %}">
+      <select x-model="hall" aria-label="{% trans "Filter by hall" %}">
+        <option value="">{% trans "All halls" %}</option>
+        <template x-for="option in hallOptions" :key="option.id">
+          <option :value="String(option.id)" x-text="option.name"></option>
+        </template>
+      </select>
     </div>
   </div>
-  <div class="mt-4 bg-white rounded-xl shadow p-4" x-show="selected" x-cloak>
-    <div class="flex justify-between items-center mb-2">
-      <b x-text="selectedLabel"></b>
-      <a :href="newUrl" class="bg-teal-600 text-white rounded-lg px-3 py-2 text-sm">+ {{ t_new }}</a>
+
+  <p class="bc-message" role="status" x-show="loading">{% trans "Loading bookings…" %}</p>
+  <div class="bc-message" role="alert" x-show="failed">
+    {% trans "Bookings could not be loaded." %} <button type="button" @click="load()">{% trans "Retry" %}</button>
+  </div>
+
+  <template x-if="view === 'month'">
+    <div class="bc-panel bc-enter">
+      <div class="bc-month bc-weekdays">
+        <template x-for="weekday in weekdays" :key="weekday"><span x-text="weekday"></span></template>
+      </div>
+      <div class="bc-month">
+        <template x-for="cell in cells" :key="cell.key">
+          <div class="bc-cell" :class="{'bc-outside': !cell.current}">
+            <span x-show="!cell.current" x-text="cell.number" aria-hidden="true"></span>
+            <button type="button" x-show="cell.current" @click="choose(cell.key)"
+                    :aria-label="{% trans "label(cell.key) + ' · ' + cell.items.length" %}"
+                    :aria-current="cell.key === today ? 'date' : null" :aria-pressed="date === cell.key">
+              <span class="bc-number" x-text="cell.number"></span>
+              <template x-for="booking in (loading ? [] : cell.items.slice(0, 2))" :key="booking.id">
+                <span class="bc-chip" :style="eventStyle(booking)" x-text="booking.title"></span>
+              </template>
+              <small x-show="!loading && cell.items.length > 2" x-text="'+' + (cell.items.length - 2)"></small>
+            </button>
+          </div>
+        </template>
+      </div>
     </div>
-    <template x-for="b in dayItems" :key="b.id">
-      <a :href="'/bookings/'+b.id+'/'" class="flex items-center gap-2 py-2 border-t text-sm">
-        <i class="w-3 h-3 rounded-full" :style="'background:'+b.colour"></i>
-        <span class="font-semibold" x-text="b.title"></span><span class="text-slate-500" x-text="b.hall+' · '+b.slot_label+' · '+b.event_type"></span>
+  </template>
+
+  <template x-if="view !== 'month'">
+    <div class="bc-panel bc-enter">
+      <p class="bc-note">{% trans "Slot display · Morning 00:00–12:00 · Evening 12:00–24:00 · Full day 00:00–24:00" %}</p>
+      <div class="bc-scroll" role="region" aria-label="{% trans "Hourly booking schedule" %}" tabindex="0">
+        <div class="bc-timeline" :class="{'bc-week': view === 'week'}">
+          <div class="bc-clock">
+            <div class="bc-day-heading">{% trans "Time" %}</div>
+            <template x-for="hour in hours" :key="hour"><div class="bc-hour" x-text="hour"></div></template>
+          </div>
+          <template x-for="day in days" :key="day">
+            <div class="bc-day">
+              <button class="bc-day-heading" type="button" @click="openDay(day)"
+                      :aria-current="day === today ? 'date' : null" x-text="shortLabel(day)"></button>
+              <div class="bc-events">
+                <template x-for="booking in (loading ? [] : timeline(day))" :key="booking.id">
+                  <a class="bc-event" :href="bookingUrl(booking)" :style="booking.style">
+                    <strong x-text="booking.title"></strong>
+                    <span x-text="booking.hall"></span>
+                    <span x-text="booking.slot_label"></span>
+                  </a>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div class="bc-panel bc-agenda" x-show="view !== 'week' && !loading && !failed">
+    <div class="bc-agenda-header">
+      <h2 x-text="label(date)"></h2>
+      <button type="button" @click="openDay(date)" x-show="view === 'month'">{% trans "View hourly schedule →" %}</button>
+    </div>
+    <template x-for="booking in selectedBookings" :key="booking.id">
+      <a class="bc-agenda-item" :href="bookingUrl(booking)" :style="eventStyle(booking)">
+        <strong x-text="booking.title"></strong>
+        <span x-text="[booking.hall, booking.slot_label, booking.event_type].filter(Boolean).join(' · ')"></span>
       </a>
     </template>
-    <p class="text-slate-500 text-sm" x-show="!dayItems.length">{{ t_none }}</p>
+    <p x-show="!selectedBookings.length">{% trans "No bookings" %}</p>
   </div>
-</div>
-<script>
-function calendar() {
-  const lang = "{{ LANGUAGE_CODE }}";
-  const loc = ({gu: "gu-IN", hi: "hi-IN", en: "en-IN"})[lang] || "en-IN";
-  const pad = n => String(n).padStart(2, "0");
-  // open any month directly: /calendar/?month=2023-05
-  const q = new URLSearchParams(location.search).get("month");
-  const mm = q && /^\d{4}-\d{1,2}$/.test(q) ? q.split("-").map(Number) : null;
-  const now = new Date();
-  const start = mm && mm[1] >= 1 && mm[1] <= 12 ? {y: mm[0], m: mm[1] - 1} : {y: now.getFullYear(), m: now.getMonth()};
-  const iso = (y, m, d) => y + "-" + pad(m + 1) + "-" + pad(d);
-  return {
-    y: start.y, m: start.m, halls: [], bookings: [], selected: null,
-    monthNames: [0,1,2,3,4,5,6,7,8,9,10,11].map(i => new Intl.DateTimeFormat(loc, {month: "long"}).format(new Date(2023, i, 1))),
-    get years() { const out = []; for (let v = Math.min(2015, this.y); v <= Math.max(2045, this.y); v++) out.push(v); return out; },
-    jump() { this.selected = null; this.load(); },
-    goToday() { const t = new Date(); this.y = t.getFullYear(); this.m = t.getMonth(); this.selected = null; this.load(); },
-    today: iso(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),
-    weekdays: [0,1,2,3,4,5,6].map(i => new Intl.DateTimeFormat(loc, {weekday: "short"}).format(new Date(2023, 0, 1 + i))),
-    async init() { await this.load(); },
-    async load() {
-      const r = await fetch("/api/v1/calendar/?month=" + this.y + "-" + pad(this.m + 1), {credentials: "same-origin"});
-      const d = await r.json(); this.halls = d.halls; this.bookings = d.bookings;
-    },
-    go(n) { this.m += n; if (this.m > 11) { this.m = 0; this.y++; } if (this.m < 0) { this.m = 11; this.y--; } this.selected = null; this.load(); },
-    get cells() {
-      const first = new Date(this.y, this.m, 1).getDay(), days = new Date(this.y, this.m + 1, 0).getDate(), out = [];
-      for (let i = 0; i < first; i++) out.push({key: "e" + i, date: null, day: "", items: []});
-      for (let d = 1; d <= days; d++) { const date = iso(this.y, this.m, d); out.push({key: date, date, day: d, items: this.on(date)}); }
-      return out;
-    },
-    on(date) { return this.bookings.filter(b => b.start <= date && b.end >= date); },
-    pick(c) { this.selected = c.date; },
-    get dayItems() { return this.selected ? this.on(this.selected) : []; },
-    get selectedLabel() { const [y, m, d] = this.selected.split("-").map(Number); return new Intl.DateTimeFormat(loc, {dateStyle: "full"}).format(new Date(y, m - 1, d)); },
-    get newUrl() { return "/bookings/new/?date=" + this.selected; },
-  };
-}
-</script>
+</section>
 {% endblock %}

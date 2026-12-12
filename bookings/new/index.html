@@ -256,6 +256,15 @@
     <a href="/ahbs.github.io/bookings/" class="px-6 py-3 text-slate-600">Cancel</a>
   </div>
 </form>
+<script>
+(() => {
+  const date = new URLSearchParams(location.search).get('date');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+    document.getElementById('id_start_date').value = date;
+    document.getElementById('id_end_date').value = date;
+  }
+})();
+</script>
 
 </main>
 
