@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e8">
   <link rel="manifest" href="{% url 'manifest' %}">
-  {% load static %}<link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  {% load static %}<link rel="icon" href="{% static 'branding/anand-hall-logo.png' %}">
   <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Hall Booking">
-  <title>{% block title %}Hall Booking Manager{% endblock %}</title>
+  <meta name="apple-mobile-web-app-title" content="AHBS">
+  <title>{% block title %}Anand Hall Booking System{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
 <nav aria-label="{% trans 'Account' %}" class="hb-topbar bg-teal-600 text-white shadow" x-data="{open:false}">
   <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
     <div class="flex items-center gap-5">
-      <button type="button" class="hb-menu-toggle" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog" aria-label="{% trans 'Menu' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a href="{% url 'dashboard' %}" class="hb-wordmark font-semibold text-lg">AHBS <span>· Admin workspace</span></a>
+      <button type="button" class="hb-menu-toggle" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog" aria-label="{% trans 'Menu' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a href="{% url 'dashboard' %}" class="hb-wordmark font-semibold text-lg">AHBS <span>· Anand Hall Booking System</span></a>
 
     </div>
     <div class="flex items-center gap-3"><button type="button" class="studio-theme-toggle" data-theme-toggle aria-label="Toggle dark appearance">◐</button>
@@ -54,7 +54,7 @@
 {% endif %}
 {% if user.is_authenticated %}
 <aside class="hb-sidebar" aria-label="{% trans 'Main navigation' %}">
-  <div class="hb-sidebar-brand"><span class="studio-brand-mark">AH</span><div>ANAND HALL<small>Private admin workspace</small></div></div>
+  <div class="hb-sidebar-brand"><img class="ahbs-brand-logo" src="{% static 'branding/anand-hall-logo.png' %}" alt="Anand Marriage Hall logo"><div>AHBS<small>Anand Hall Booking System</small></div></div>
   {% include "_admin_links.html" %}
 </aside>
 {% endif %}

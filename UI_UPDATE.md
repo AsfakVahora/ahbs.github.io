@@ -69,3 +69,14 @@ no unapplied model changes were detected. Coverage includes existing booking/pay
 access gates, revocation across web/JWT, social validation and lifecycle, analytics math,
 backup roundtrip and protected role navigation. Desktop/mobile screens and chart filters
 were visually inspected in the browser.
+
+## AHBS branding and demo login
+The sidebar and login show the supplied Anand Marriage Hall logo and the system
+name AHBS — Anand Hall Booking System. GitHub Pages has a sample-only login
+(ID `admin`, password `Demo@123`) implemented in browser JavaScript. It is not
+a security boundary and does not protect confidential data.
+
+For local Django demo access only, explicitly set DEBUG=True and
+DEMO_LOGIN_ENABLED=True, then run `python manage.py create_demo_admin`.
+The command refuses production mode and never overwrites an existing account.
+Production continues to use normal Django authentication, PINs and role controls.

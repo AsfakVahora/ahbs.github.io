@@ -5,7 +5,7 @@ Complete **admin-only Django booking system** with a GitHub Pages design preview
 - Preview: https://asfakvahora.github.io/ahbs.github.io/
 - Mobile preview: https://asfakvahora.github.io/ahbs.github.io/mobile.html
 - Django application: repository root (`manage.py`, `apps/`, `templates/`, `static/`).
-- GitHub Pages publishing source: `main` branch, `/docs` folder.
+- GitHub Pages publishing source: `main` branch, repository root. The entry page opens the self-contained `/docs/` preview.
 
 ## Hosting boundary
 GitHub Pages serves static HTML/CSS/JavaScript. The Pages site contains fictitious
@@ -134,3 +134,11 @@ New API endpoints: `GET /api/v1/reports/summary/?from=&to=&hall=` (or `?month=YY
 `docker compose up --build` -> http://localhost:8000. For Render/Railway: set `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`; the Dockerfile runs migrations and gunicorn.
 
 ## Next: Stage 5 - deployment hardening (PWA install, PostgreSQL, HTTPS, performance), final README
+
+## AHBS demo login
+
+Admin ID: `admin` · Password: `Demo@123`.
+
+This browser-only demo login is public and is not a security boundary. Production
+uses the Django authentication system. The supplied Anand Marriage Hall logo is
+shown throughout the AHBS interface.

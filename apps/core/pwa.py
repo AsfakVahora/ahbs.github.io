@@ -5,13 +5,13 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.translation import get_language, gettext as _
 
-SW_VERSION = "hb-studio-v3"
+SW_VERSION = "ahbs-brand-v4"
 
 
 def manifest(request):
     icon = lambda f: staticfiles_storage.url(f"icons/{f}")
     data = {
-        "name": "Hall Booking Manager", "short_name": "Hall Booking", "description": _("Hall bookings, payments and receipts"),
+        "name": "Anand Hall Booking System", "short_name": "AHBS", "description": _("Hall bookings, payments and receipts"),
         "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "orientation": "portrait",
         "lang": get_language() or "gu", "background_color": "#f4f1e8", "theme_color": "#f4f1e8",
         "icons": [

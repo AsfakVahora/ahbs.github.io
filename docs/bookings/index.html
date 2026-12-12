@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script src="/ahbs.github.io/docs/demo-auth.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e8">
-  <link rel="manifest" href="/ahbs.github.io/manifest.webmanifest">
-  <link rel="icon" href="/ahbs.github.io/static/icons/icon-192.png">
-  <link rel="apple-touch-icon" href="/ahbs.github.io/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/ahbs.github.io/docs/manifest.webmanifest">
+  <link rel="icon" href="/ahbs.github.io/docs/static/branding/anand-hall-logo.png">
+  <link rel="apple-touch-icon" href="/ahbs.github.io/docs/static/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Hall Booking">
   <title>Preview · Bookings</title>
@@ -15,80 +15,80 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>body{font-family:'Inter','Noto Sans Gujarati','Noto Sans Devanagari',sans-serif}</style>
-  <link rel="stylesheet" href="/ahbs.github.io/static/css/admin-ozylix.css">
-  <script defer src="/ahbs.github.io/static/js/admin-navigation.js"></script>
-  <link rel="stylesheet" href="/ahbs.github.io/static/css/admin-studio.css">
+  <link rel="stylesheet" href="/ahbs.github.io/docs/static/css/admin-ozylix.css">
+  <script defer src="/ahbs.github.io/docs/static/js/admin-navigation.js"></script>
+  <link rel="stylesheet" href="/ahbs.github.io/docs/static/css/admin-studio.css">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script defer src="/ahbs.github.io/static/js/admin-studio.js"></script>
-<link rel="stylesheet" href="/ahbs.github.io/preview.css"><script defer src="/ahbs.github.io/preview.js"></script><script src="/ahbs.github.io/preview-api.js"></script></head>
+  <script defer src="/ahbs.github.io/docs/static/js/admin-studio.js"></script>
+<link rel="stylesheet" href="/ahbs.github.io/docs/preview.css"><script defer src="/ahbs.github.io/docs/preview.js"></script><script src="/ahbs.github.io/docs/preview-api.js"></script></head>
 <body class="hb-admin bg-slate-50 text-slate-800 min-h-screen hb-authenticated">
 
 <nav aria-label="Account" class="hb-topbar bg-teal-600 text-white shadow" x-data="{open:false}">
   <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
     <div class="flex items-center gap-5">
-      <button type="button" class="hb-menu-toggle" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/ahbs.github.io/></svg></button><a href="/ahbs.github.io/" class="hb-wordmark font-semibold text-lg">AHBS <span>· Admin workspace</span></a>
+      <button type="button" class="hb-menu-toggle" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/ahbs.github.io/docs/></svg></button><a href="/ahbs.github.io/docs/" class="hb-wordmark font-semibold text-lg">AHBS <span>· Anand Hall Booking System</span></a>
 
     </div>
     <div class="flex items-center gap-3"><button type="button" class="studio-theme-toggle" data-theme-toggle aria-label="Toggle dark appearance">◐</button>
-      <form action="/ahbs.github.io/i18n/set-language/" method="post" class="flex">
-        <input type="hidden" name="next" value="/ahbs.github.io/bookings/">
+      <form action="/ahbs.github.io/docs/i18n/set-language/" method="post" class="flex">
+        <input type="hidden" name="next" value="/ahbs.github.io/docs/bookings/">
         <select name="language" onchange="this.form.submit()" class="bg-teal-700 rounded px-2 py-1 text-sm">
           
           <option value="en" selected>English</option><option value="hi" >हिंदी</option><option value="gu" >ગુજરાતી</option>
         </select>
       </form>
-      <a href="/ahbs.github.io/notifications/" class="relative text-xl" x-data="{n:0}" x-init="fetch('/ahbs.github.io/notifications/count/').then(r=>r.json()).then(d=>n=d.count).catch(()=>{})" title="Notifications">🔔<span x-show="n>0" x-cloak x-text="n" class="absolute -top-1 -right-2 bg-rose-600 text-white text-[10px] rounded-full px-1.5"></span></a>
+      <a href="/ahbs.github.io/docs/notifications/" class="relative text-xl" x-data="{n:0}" x-init="fetch('/ahbs.github.io/docs/notifications/count/').then(r=>r.json()).then(d=>n=d.count).catch(()=>{})" title="Notifications">🔔<span x-show="n>0" x-cloak x-text="n" class="absolute -top-1 -right-2 bg-rose-600 text-white text-[10px] rounded-full px-1.5"></span></a>
       <button type="button" @click="open=!open" :aria-expanded="open" aria-controls="account-menu" class="text-sm underline">preview</button>
     </div>
   </div>
   <div id="account-menu" x-show="open" x-cloak class="hb-account-menu bg-teal-700 px-4 py-2 text-sm flex flex-wrap gap-4 justify-end">
-    <a href="/ahbs.github.io/expenses/" class="md:hidden">Expenses</a><a href="/ahbs.github.io/reports/" class="md:hidden">Reports</a><a href="/ahbs.github.io/halls/">Halls</a>
-    <a href="/ahbs.github.io/users/">Users</a><a href="/ahbs.github.io/backup/">Backup & Restore</a><a href="/ahbs.github.io/settings/">Settings</a>
+    <a href="/ahbs.github.io/docs/expenses/" class="md:hidden">Expenses</a><a href="/ahbs.github.io/docs/reports/" class="md:hidden">Reports</a><a href="/ahbs.github.io/docs/halls/">Halls</a>
+    <a href="/ahbs.github.io/docs/users/">Users</a><a href="/ahbs.github.io/docs/backup/">Backup & Restore</a><a href="/ahbs.github.io/docs/settings/">Settings</a>
     <button type="button" id="pwa-install" class="hidden">📲 Install app</button>
     
-    <a href="/ahbs.github.io/accounts/pin/">Set PIN</a>
-    <a href="/ahbs.github.io/accounts/password-change/">Change password</a>
-    <form action="/ahbs.github.io/accounts/logout/" method="post"><button>Logout</button></form>
+    <a href="/ahbs.github.io/docs/accounts/pin/">Set PIN</a>
+    <a href="/ahbs.github.io/docs/accounts/password-change/">Change password</a>
+    <form action="/ahbs.github.io/docs/accounts/logout/" method="post"><button>Logout</button></form>
   </div>
 </nav>
 
 
 <aside class="hb-sidebar" aria-label="Main navigation">
-  <div class="hb-sidebar-brand"><span class="studio-brand-mark">AH</span><div>ANAND HALL<small>Private admin workspace</small></div></div>
+  <div class="hb-sidebar-brand"><img class="ahbs-brand-logo" src="/ahbs.github.io/docs/static/branding/anand-hall-logo.png" alt="Anand Marriage Hall logo"><div>AHBS<small>Anand Hall Booking System</small></div></div>
   <nav class="hb-nav-links">
-<a href="/ahbs.github.io/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/></svg><span>Home</span></a>
-<a href="/ahbs.github.io/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/></svg><span>Calendar</span></a>
-<a href="/ahbs.github.io/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/></svg><span>Bookings</span></a>
+<a href="/ahbs.github.io/docs/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/docs/></svg><span>Home</span></a>
+<a href="/ahbs.github.io/docs/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/docs/></svg><span>Calendar</span></a>
+<a href="/ahbs.github.io/docs/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/docs/></svg><span>Bookings</span></a>
 
-<a href="/ahbs.github.io/expenses/" data-nav-section="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/ahbs.github.io/></svg><span>Expenses</span></a>
-
-
-<a href="/ahbs.github.io/reports/" data-nav-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/ahbs.github.io/></svg><span>Reports</span></a>
+<a href="/ahbs.github.io/docs/expenses/" data-nav-section="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/ahbs.github.io/docs/></svg><span>Expenses</span></a>
 
 
-<a href="/ahbs.github.io/halls/" data-nav-section="halls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13 M8 21v-8h8v8"/ahbs.github.io/></svg><span>Halls</span></a>
+<a href="/ahbs.github.io/docs/reports/" data-nav-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/ahbs.github.io/docs/></svg><span>Reports</span></a>
 
 
-<a href="/ahbs.github.io/users/" data-nav-section="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.8"/ahbs.github.io/></svg><span>Users</span></a>
+<a href="/ahbs.github.io/docs/halls/" data-nav-section="halls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13 M8 21v-8h8v8"/ahbs.github.io/docs/></svg><span>Halls</span></a>
 
 
-<a href="/ahbs.github.io/backup/" data-nav-section="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M4 14v7h16v-7"/ahbs.github.io/></svg><span>Backup & Restore</span></a>
+<a href="/ahbs.github.io/docs/users/" data-nav-section="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.8"/ahbs.github.io/docs/></svg><span>Users</span></a>
 
 
-<a href="/ahbs.github.io/settings/" data-nav-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/ahbs.github.io/></svg><span>Settings</span></a>
+<a href="/ahbs.github.io/docs/backup/" data-nav-section="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M4 14v7h16v-7"/ahbs.github.io/docs/></svg><span>Backup & Restore</span></a>
 
-<a href="/ahbs.github.io/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/></svg><span>New booking</span></a>
-<a href="/ahbs.github.io/insights/" data-nav-section="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10m6 10V4m6 16v-7m6 7V7"/ahbs.github.io/></svg><span>Analytics</span></a>
-<a href="/ahbs.github.io/social/" data-nav-section="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z M8 8h8 M8 12h5"/ahbs.github.io/></svg><span>Social studio</span></a>
-<a href="/ahbs.github.io/team/" data-nav-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2"/ahbs.github.io/></svg><span>Team & access</span></a><a href="/ahbs.github.io/audit/" data-nav-section="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/ahbs.github.io/></svg><span>Activity log</span></a></nav>
+
+<a href="/ahbs.github.io/docs/settings/" data-nav-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/ahbs.github.io/docs/></svg><span>Settings</span></a>
+
+<a href="/ahbs.github.io/docs/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/docs/></svg><span>New booking</span></a>
+<a href="/ahbs.github.io/docs/insights/" data-nav-section="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10m6 10V4m6 16v-7m6 7V7"/ahbs.github.io/docs/></svg><span>Analytics</span></a>
+<a href="/ahbs.github.io/docs/social/" data-nav-section="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z M8 8h8 M8 12h5"/ahbs.github.io/docs/></svg><span>Social studio</span></a>
+<a href="/ahbs.github.io/docs/team/" data-nav-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2"/ahbs.github.io/docs/></svg><span>Team & access</span></a><a href="/ahbs.github.io/docs/audit/" data-nav-section="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/ahbs.github.io/docs/></svg><span>Activity log</span></a></nav>
 </aside>
 
-<div class="preview-note" role="note">Design preview · Sample data · Changes are disabled <button type="button" id="preview-phone">Mobile view</button></div><main id="main-content" class="hb-main max-w-6xl mx-auto p-4 pb-24 md:pb-8">
+<div class="preview-note" role="note">AHBS demo · Sample data · Changes are disabled <button type="button" id="preview-phone">Mobile view</button></div><main id="main-content" class="hb-main max-w-6xl mx-auto p-4 pb-24 md:pb-8">
   
   
 <div class="flex items-center justify-between mb-4">
   <h1 class="text-2xl font-semibold">Bookings</h1>
-  <a href="/ahbs.github.io/bookings/new/" class="bg-teal-600 text-white rounded-lg px-4 py-2 font-semibold">+ New booking</a>
+  <a href="/ahbs.github.io/docs/bookings/new/" class="bg-teal-600 text-white rounded-lg px-4 py-2 font-semibold">+ New booking</a>
 </div>
 <form method="get" class="bg-white rounded-xl shadow p-3 mb-4 grid grid-cols-2 md:grid-cols-6 gap-2 text-sm">
   <input name="q" value="" placeholder="Search name, mobile, date" class="col-span-2 border rounded-lg px-3 py-2">
@@ -102,11 +102,11 @@
     <option value="pending" >Pending</option></select>
   <input type="month" name="month" value="" class="border rounded-lg px-2 py-2">
   <button class="bg-slate-800 text-white rounded-lg px-4 py-2 col-span-2 md:col-span-1">Filter</button>
-  <a href="/ahbs.github.io/bookings/" class="text-center py-2 text-slate-500 underline">Reset</a>
+  <a href="/ahbs.github.io/docs/bookings/" class="text-center py-2 text-slate-500 underline">Reset</a>
 </form>
 <div class="space-y-2">
 
-  <a href="/ahbs.github.io/bookings/80/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/80/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Divya Iyer <span class="text-slate-400 font-normal text-sm">9876100007</span></div>
@@ -123,7 +123,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/79/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/79/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Sonal Shah <span class="text-slate-400 font-normal text-sm">9876100006</span></div>
@@ -140,7 +140,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/78/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/78/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Amit Rana <span class="text-slate-400 font-normal text-sm">9876100005</span></div>
@@ -157,7 +157,7 @@
       <span class="text-slate-500">Balance: <b>₹1,50,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/2/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/2/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Kiran Shah <span class="text-slate-400 font-normal text-sm">9876500002</span></div>
@@ -174,7 +174,7 @@
       <span class="text-slate-500">Balance: <b>₹0</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/77/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/77/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Pooja Desai <span class="text-slate-400 font-normal text-sm">9876100004</span></div>
@@ -191,7 +191,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/4/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/4/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Dilip Desai <span class="text-slate-400 font-normal text-sm">9876500004</span></div>
@@ -208,7 +208,7 @@
       <span class="text-slate-500">Balance: <b>₹35,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/3/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/3/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Meena Joshi <span class="text-slate-400 font-normal text-sm">9876500003</span></div>
@@ -225,7 +225,7 @@
       <span class="text-slate-500">Balance: <b>₹20,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/76/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/76/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Jay Mehta <span class="text-slate-400 font-normal text-sm">9876100003</span></div>
@@ -242,7 +242,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/1/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/1/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Ramesh Patel <span class="text-slate-400 font-normal text-sm">9876500001</span></div>
@@ -259,7 +259,7 @@
       <span class="text-slate-500">Balance: <b>₹1,00,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/75/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/75/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Neha Joshi <span class="text-slate-400 font-normal text-sm">9876100002</span></div>
@@ -276,7 +276,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/74/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/74/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Kavya Shah <span class="text-slate-400 font-normal text-sm">9876100001</span></div>
@@ -293,7 +293,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/73/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/73/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Riya Patel <span class="text-slate-400 font-normal text-sm">9876100000</span></div>
@@ -310,7 +310,7 @@
       <span class="text-slate-500">Balance: <b>₹90,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/6/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/6/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Arjun Patel <span class="text-slate-400 font-normal text-sm">9988000001</span></div>
@@ -327,7 +327,7 @@
       <span class="text-slate-500">Balance: <b>₹13,000</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/5/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/5/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Riya Mehta <span class="text-slate-400 font-normal text-sm">9988000000</span></div>
@@ -344,7 +344,7 @@
       <span class="text-slate-500">Balance: <b>₹0</b></span></div>
   </a>
 
-  <a href="/ahbs.github.io/bookings/12/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
+  <a href="/ahbs.github.io/docs/bookings/12/" class="block bg-white rounded-xl shadow p-4 hover:ring-2 hover:ring-teal-400">
     <div class="flex justify-between gap-2">
       <div>
         <div class="font-semibold">Vikram Rao <span class="text-slate-400 font-normal text-sm">9988010005</span></div>
@@ -373,47 +373,47 @@
 
 <nav class="hb-bottom-nav" aria-label="Mobile navigation">
   
-<a href="/ahbs.github.io/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/></svg><span>Home</span></a>
-<a href="/ahbs.github.io/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/></svg><span>Calendar</span></a>
-<a href="/ahbs.github.io/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/></svg><span>Bookings</span></a>
-<a href="/ahbs.github.io/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/></svg><span>New booking</span></a>
-<button type="button" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/ahbs.github.io/></svg><span>More</span></button>
+<a href="/ahbs.github.io/docs/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/docs/></svg><span>Home</span></a>
+<a href="/ahbs.github.io/docs/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/docs/></svg><span>Calendar</span></a>
+<a href="/ahbs.github.io/docs/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/docs/></svg><span>Bookings</span></a>
+<a href="/ahbs.github.io/docs/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/docs/></svg><span>New booking</span></a>
+<button type="button" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/ahbs.github.io/docs/></svg><span>More</span></button>
 </nav>
 <dialog id="admin-menu" class="hb-menu-dialog" aria-labelledby="admin-menu-title">
   <div class="hb-menu-heading"><h2 id="admin-menu-title">Menu</h2><button type="button" data-menu-close aria-label="Close">×</button></div>
   <p class="hb-menu-user">Anand · Owner</p>
   <nav class="hb-nav-links">
-<a href="/ahbs.github.io/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/></svg><span>Home</span></a>
-<a href="/ahbs.github.io/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/></svg><span>Calendar</span></a>
-<a href="/ahbs.github.io/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/></svg><span>Bookings</span></a>
+<a href="/ahbs.github.io/docs/" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/ahbs.github.io/docs/></svg><span>Home</span></a>
+<a href="/ahbs.github.io/docs/calendar/" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/ahbs.github.io/docs/></svg><span>Calendar</span></a>
+<a href="/ahbs.github.io/docs/bookings/" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/ahbs.github.io/docs/></svg><span>Bookings</span></a>
 
-<a href="/ahbs.github.io/expenses/" data-nav-section="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/ahbs.github.io/></svg><span>Expenses</span></a>
-
-
-<a href="/ahbs.github.io/reports/" data-nav-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/ahbs.github.io/></svg><span>Reports</span></a>
+<a href="/ahbs.github.io/docs/expenses/" data-nav-section="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/ahbs.github.io/docs/></svg><span>Expenses</span></a>
 
 
-<a href="/ahbs.github.io/halls/" data-nav-section="halls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13 M8 21v-8h8v8"/ahbs.github.io/></svg><span>Halls</span></a>
+<a href="/ahbs.github.io/docs/reports/" data-nav-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/ahbs.github.io/docs/></svg><span>Reports</span></a>
 
 
-<a href="/ahbs.github.io/users/" data-nav-section="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.8"/ahbs.github.io/></svg><span>Users</span></a>
+<a href="/ahbs.github.io/docs/halls/" data-nav-section="halls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13 M8 21v-8h8v8"/ahbs.github.io/docs/></svg><span>Halls</span></a>
 
 
-<a href="/ahbs.github.io/backup/" data-nav-section="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M4 14v7h16v-7"/ahbs.github.io/></svg><span>Backup & Restore</span></a>
+<a href="/ahbs.github.io/docs/users/" data-nav-section="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.8"/ahbs.github.io/docs/></svg><span>Users</span></a>
 
 
-<a href="/ahbs.github.io/settings/" data-nav-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/ahbs.github.io/></svg><span>Settings</span></a>
+<a href="/ahbs.github.io/docs/backup/" data-nav-section="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M4 14v7h16v-7"/ahbs.github.io/docs/></svg><span>Backup & Restore</span></a>
 
-<a href="/ahbs.github.io/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/></svg><span>New booking</span></a>
-<a href="/ahbs.github.io/insights/" data-nav-section="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10m6 10V4m6 16v-7m6 7V7"/ahbs.github.io/></svg><span>Analytics</span></a>
-<a href="/ahbs.github.io/social/" data-nav-section="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z M8 8h8 M8 12h5"/ahbs.github.io/></svg><span>Social studio</span></a>
-<a href="/ahbs.github.io/team/" data-nav-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2"/ahbs.github.io/></svg><span>Team & access</span></a><a href="/ahbs.github.io/audit/" data-nav-section="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/ahbs.github.io/></svg><span>Activity log</span></a></nav>
+
+<a href="/ahbs.github.io/docs/settings/" data-nav-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/ahbs.github.io/docs/></svg><span>Settings</span></a>
+
+<a href="/ahbs.github.io/docs/bookings/new/" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/ahbs.github.io/docs/></svg><span>New booking</span></a>
+<a href="/ahbs.github.io/docs/insights/" data-nav-section="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10m6 10V4m6 16v-7m6 7V7"/ahbs.github.io/docs/></svg><span>Analytics</span></a>
+<a href="/ahbs.github.io/docs/social/" data-nav-section="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z M8 8h8 M8 12h5"/ahbs.github.io/docs/></svg><span>Social studio</span></a>
+<a href="/ahbs.github.io/docs/team/" data-nav-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2"/ahbs.github.io/docs/></svg><span>Team & access</span></a><a href="/ahbs.github.io/docs/audit/" data-nav-section="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/ahbs.github.io/docs/></svg><span>Activity log</span></a></nav>
   <div class="hb-menu-account">
-    <a href="/ahbs.github.io/notifications/">Notifications</a>
-    <a href="/ahbs.github.io/accounts/pin/">Set PIN</a>
-    <a href="/ahbs.github.io/accounts/password-change/">Change password</a>
+    <a href="/ahbs.github.io/docs/notifications/">Notifications</a>
+    <a href="/ahbs.github.io/docs/accounts/pin/">Set PIN</a>
+    <a href="/ahbs.github.io/docs/accounts/password-change/">Change password</a>
     
-    <form action="/ahbs.github.io/accounts/logout/" method="post"><button>Logout</button></form>
+    <form action="/ahbs.github.io/docs/accounts/logout/" method="post"><button>Logout</button></form>
   </div>
 </dialog>
 

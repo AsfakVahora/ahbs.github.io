@@ -8,3 +8,5 @@ body.studio-dark{--hb-bg:#181c18;--hb-card:#232923;--hb-soft:#2b332b;--hb-ink:#f
 @media(prefers-reduced-motion:reduce){.studio-btn{transition:none}.studio-btn:hover{transform:none}}
 
 .studio-theme-toggle{flex-shrink:0;min-width:30px}@media(max-width:400px){.hb-topbar button[aria-controls=account-menu]{max-width:48px}.hb-topbar select{max-width:78px}.hb-topbar .gap-3{gap:5px}.hb-topbar .hb-wordmark{font-size:14px}}
+
+.ahbs-brand-logo{width:46px;height:46px;object-fit:contain;flex-shrink:0;border-radius:50%}.hb-sidebar-brand small{font-size:10px;letter-spacing:0;line-height:1.5;max-width:140px}.ahbs-login-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 24px}.ahbs-system-name{font-size:14px;color:var(--hb-muted);margin:6px 0 18px}.ahbs-demo-credentials{padding:12px;background:var(--hb-yellow-soft);border:1px solid var(--hb-line);border-radius:10px;font-size:12px;margin:16px 0;line-height:1.7}

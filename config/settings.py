@@ -50,6 +50,7 @@ TEMPLATES = [{
         "django.template.context_processors.i18n",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "apps.workspace.context.demo_login",
     ]},
 }]
 
@@ -167,3 +168,6 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "std"}},
     "root": {"handlers": ["console"], "level": config("LOG_LEVEL", default="INFO")},
 }
+
+# Development only; never expose fixed demo credentials in production.
+DEMO_LOGIN_ENABLED = DEBUG and config("DEMO_LOGIN_ENABLED", default=False, cast=bool)
