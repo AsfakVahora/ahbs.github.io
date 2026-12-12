@@ -1,0 +1,2 @@
+# crontab -e   (as user "hall")  - daily 02:00 backup, keep 30; copy backups/ + media/ off the server too (see DEPLOY.md)
+0 2 * * * cd /srv/hallbooking && venv/bin/python manage.py backup_db --keep 30 >> /var/log/hallbooking-backup.log 2>&1

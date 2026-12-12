@@ -1,0 +1,26 @@
+{% load i18n hb %}<nav class="hb-nav-links">
+{% if user|can_access:"bookings_view" %}<a href="{% url 'dashboard' %}" data-nav-section="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/></svg><span>{% trans "Home" %}</span></a>{% endif %}
+{% if user|can_access:"bookings_view" %}<a href="{% url 'calendar' %}" data-nav-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/></svg><span>{% trans "Calendar" %}</span></a>{% endif %}
+{% if user|can_access:"bookings_view" %}<a href="{% url 'booking_list' %}" data-nav-section="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/></svg><span>{% trans "Bookings" %}</span></a>{% endif %}
+{% if user.is_manager_or_above %}
+{% if user|can_access:"expenses" %}<a href="{% url 'expense_list' %}" data-nav-section="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18 M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg><span>{% trans "Expenses" %}</span></a>{% endif %}
+{% endif %}
+{% if user.is_manager_or_above %}
+{% if user|can_access:"reports" %}<a href="{% url 'reports' %}" data-nav-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/></svg><span>{% trans "Reports" %}</span></a>{% endif %}
+{% endif %}
+{% if user.is_manager_or_above %}
+{% if user|can_access:"halls" %}<a href="{% url 'hall_list' %}" data-nav-section="halls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13 M8 21v-8h8v8"/></svg><span>{% trans "Halls" %}</span></a>{% endif %}
+{% endif %}
+{% if user.is_owner %}
+<a href="{% url 'user_list' %}" data-nav-section="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.8"/></svg><span>{% trans "Users" %}</span></a>
+{% endif %}
+{% if user.is_owner %}
+<a href="{% url 'backup' %}" data-nav-section="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M7 8l5-5 5 5 M4 14v7h16v-7"/></svg><span>{% trans "Backup & Restore" %}</span></a>
+{% endif %}
+{% if user.is_owner %}
+<a href="{% url 'settings' %}" data-nav-section="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg><span>{% trans "Settings" %}</span></a>
+{% endif %}
+{% if user|can_access:"bookings_create" %}<a href="{% url 'booking_new' %}" data-nav-section="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16 M4 12h16"/></svg><span>{% trans "New booking" %}</span></a>{% endif %}
+{% if user|can_access:"reports" %}<a href="{% url 'insights' %}" data-nav-section="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10m6 10V4m6 16v-7m6 7V7"/></svg><span>Analytics</span></a>{% endif %}
+{% if user|can_access:"social" %}<a href="{% url 'social' %}" data-nav-section="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z M8 8h8 M8 12h5"/></svg><span>Social studio</span></a>{% endif %}
+{% if user.is_owner %}<a href="{% url 'team' %}" data-nav-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2"/></svg><span>Team & access</span></a><a href="{% url 'audit_log' %}" data-nav-section="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></svg><span>Activity log</span></a>{% endif %}</nav>

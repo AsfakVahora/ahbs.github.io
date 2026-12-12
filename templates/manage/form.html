@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">{{ heading }}</h1>
+<form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="bg-white rounded-2xl shadow p-4 md:p-6 grid md:grid-cols-2 gap-4 max-w-3xl">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="md:col-span-2 bg-red-100 text-red-800 rounded-lg p-3 text-sm">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}<div>
+    <label class="block text-sm font-medium mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% if field.help_text %}<p class="text-xs text-slate-500 mt-1">{{ field.help_text }}</p>{% endif %}
+    {% for e in field.errors %}<p class="text-red-600 text-xs mt-1">{{ e }}</p>{% endfor %}</div>{% endfor %}
+  <div class="md:col-span-2 flex gap-3">
+    <button class="bg-teal-600 text-white rounded-lg px-6 py-3 font-semibold">{% trans "Save" %}</button>
+    <a href="{% url back %}" class="px-6 py-3 text-slate-600">{% trans "Cancel" %}</a></div>
+</form>
+{% endblock %}

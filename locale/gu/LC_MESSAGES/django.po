@@ -1,0 +1,910 @@
+#
+msgid ""
+msgstr ""
+"Language: gu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Owner"
+msgstr "માલિક"
+
+msgid "Manager"
+msgstr "મેનેજર"
+
+msgid "Staff"
+msgstr "સ્ટાફ"
+
+msgid "Mobile"
+msgstr "મોબાઇલ"
+
+msgid "Login"
+msgstr "લોગિન"
+
+msgid "Logout"
+msgstr "લોગઆઉટ"
+
+msgid "Password"
+msgstr "પાસવર્ડ"
+
+msgid "Save"
+msgstr "સાચવો"
+
+msgid "Mobile number or username"
+msgstr "મોબાઇલ નંબર અથવા યુઝરનેમ"
+
+msgid "Please login to continue"
+msgstr "આગળ વધવા માટે લોગિન કરો"
+
+msgid "Forgot password?"
+msgstr "પાસવર્ડ ભૂલી ગયા?"
+
+msgid "Change password"
+msgstr "પાસવર્ડ બદલો"
+
+msgid "Set PIN"
+msgstr "પિન સેટ કરો"
+
+msgid "Set 4-digit PIN"
+msgstr "4 અંકનો પિન સેટ કરો"
+
+msgid "Enter PIN"
+msgstr "પિન દાખલ કરો"
+
+msgid "Unlock"
+msgstr "અનલૉક"
+
+msgid "Incorrect PIN."
+msgstr "ખોટો પિન."
+
+msgid "PIN saved."
+msgstr "પિન સાચવાયો."
+
+msgid "PIN must be exactly 4 digits."
+msgstr "પિન બરાબર 4 અંકનો હોવો જોઈએ."
+
+msgid "Wrong mobile/username or password. Please try again."
+msgstr "મોબાઇલ/યુઝરનેમ અથવા પાસવર્ડ ખોટો છે. ફરી પ્રયત્ન કરો."
+
+msgid "This account is inactive."
+msgstr "આ ખાતું નિષ્ક્રિય છે."
+
+msgid "Too many failed attempts. Try again in a few minutes."
+msgstr "ઘણા ખોટા પ્રયાસો. થોડીવાર પછી ફરી પ્રયત્ન કરો."
+
+msgid "Enter a valid 10-digit Indian mobile number."
+msgstr "સાચો 10 અંકનો મોબાઇલ નંબર દાખલ કરો."
+
+msgid "Active halls"
+msgstr "સક્રિય હૉલ"
+
+msgid "Your role"
+msgstr "તમારી ભૂમિકા"
+
+msgid "Welcome, %(name)s"
+msgstr "સ્વાગત છે, %(name)s"
+
+msgid "Bookings, calendar and payments arrive in Stage 2."
+msgstr "બુકિંગ, કેલેન્ડર અને પેમેન્ટ સ્ટેજ 2 માં આવશે."
+
+msgid "Morning"
+msgstr "સવાર"
+
+msgid "Evening"
+msgstr "સાંજ"
+
+msgid "Full day"
+msgstr "આખો દિવસ"
+
+msgid "Tentative"
+msgstr "કામચલાઉ"
+
+msgid "Confirmed"
+msgstr "પાકું"
+
+msgid "Completed"
+msgstr "પૂર્ણ"
+
+msgid "Cancelled"
+msgstr "રદ"
+
+msgid "Wedding"
+msgstr "લગ્ન"
+
+msgid "Engagement"
+msgstr "સગાઈ"
+
+msgid "Reception"
+msgstr "રિસેપ્શન"
+
+msgid "Birthday"
+msgstr "જન્મદિવસ"
+
+msgid "Other"
+msgstr "અન્ય"
+
+msgid "Cash"
+msgstr "રોકડ"
+
+msgid "UPI"
+msgstr "યુપીઆઈ"
+
+msgid "Bank"
+msgstr "બેંક"
+
+msgid "Cheque"
+msgstr "ચેક"
+
+msgid "Payment"
+msgstr "ચુકવણી"
+
+msgid "Refund"
+msgstr "રિફંડ"
+
+msgid "End date cannot be before start date."
+msgstr "અંતિમ તારીખ શરૂઆતની તારીખ પહેલાં ન હોઈ શકે."
+
+msgid "Discount cannot be more than the total rent."
+msgstr "ડિસ્કાઉન્ટ કુલ ભાડા કરતાં વધુ ન હોઈ શકે."
+
+msgid ""
+"%(hall)s is already booked on %(date)s (%(who)s). Please choose another "
+"date, slot or hall."
+msgstr ""
+"%(hall)s %(date)s ના રોજ પહેલેથી બુક છે (%(who)s). કૃપા કરીને બીજી તારીખ, "
+"સમય અથવા હૉલ પસંદ કરો."
+
+msgid "Amount must be more than zero."
+msgstr "રકમ શૂન્યથી વધુ હોવી જોઈએ."
+
+msgid "Overpayment: only ₹%(due)s is pending."
+msgstr "વધારે ચુકવણી: ફક્ત ₹%(due)s બાકી છે."
+
+msgid "Refund cannot be more than the amount received (₹%(paid)s)."
+msgstr "રિફંડ મળેલી રકમ (₹%(paid)s) કરતાં વધુ ન હોઈ શકે."
+
+msgid "Active"
+msgstr "સક્રિય"
+
+msgid "Add payment"
+msgstr "પેમેન્ટ ઉમેરો"
+
+msgid "Address"
+msgstr "સરનામું"
+
+msgid "Advance"
+msgstr "એડવાન્સ"
+
+msgid "Advance payment"
+msgstr "એડવાન્સ પેમેન્ટ"
+
+msgid "Advance cannot be more than the rent to pay."
+msgstr "એડવાન્સ ચૂકવવાપાત્ર ભાડા કરતાં વધુ ન હોઈ શકે."
+
+msgid "All halls"
+msgstr "બધા હૉલ"
+
+msgid "All payments"
+msgstr "બધા પેમેન્ટ"
+
+msgid "All status"
+msgstr "બધી સ્થિતિ"
+
+msgid "Amount"
+msgstr "રકમ"
+
+msgid "Balance"
+msgstr "બાકી"
+
+msgid "Booking"
+msgstr "બુકિંગ"
+
+msgid "Booking cancelled"
+msgstr "બુકિંગ રદ કર્યું"
+
+msgid "Booking cancelled."
+msgstr "બુકિંગ રદ થયું."
+
+msgid "Booking created"
+msgstr "બુકિંગ બન્યું"
+
+msgid "Booking deleted"
+msgstr "બુકિંગ કાઢી નાખ્યું"
+
+msgid "Booking deleted."
+msgstr "બુકિંગ કાઢી નાખ્યું."
+
+msgid "Booking edited"
+msgstr "બુકિંગ સુધાર્યું"
+
+msgid "Booking saved."
+msgstr "બુકિંગ સાચવ્યું."
+
+msgid "Bookings"
+msgstr "બુકિંગ"
+
+msgid "Bride"
+msgstr "કન્યા"
+
+msgid "Groom"
+msgstr "વર"
+
+msgid "Business name"
+msgstr "વ્યવસાયનું નામ"
+
+msgid "Business profile"
+msgstr "વ્યવસાય પ્રોફાઇલ"
+
+msgid "Calendar"
+msgstr "કેલેન્ડર"
+
+msgid "Calendar colour"
+msgstr "કેલેન્ડર રંગ"
+
+msgid "Cancel"
+msgstr "પાછા"
+
+msgid "Cancel booking"
+msgstr "બુકિંગ રદ કરો"
+
+msgid "Cancel this booking?"
+msgstr "આ બુકિંગ રદ કરવું છે?"
+
+msgid "Capacity (guests)"
+msgstr "ક્ષમતા (મહેમાન)"
+
+msgid "Customer name"
+msgstr "ગ્રાહકનું નામ"
+
+msgid "Date"
+msgstr "તારીખ"
+
+msgid "Default rate (₹)"
+msgstr "સામાન્ય ભાડું (₹)"
+
+msgid "Delete"
+msgstr "કાઢી નાખો"
+
+msgid "Delete this booking?"
+msgstr "આ બુકિંગ કાઢી નાખવું છે?"
+
+msgid "Discount"
+msgstr "ડિસ્કાઉન્ટ"
+
+msgid "Edit"
+msgstr "સુધારો"
+
+msgid "Edit booking"
+msgstr "બુકિંગ સુધારો"
+
+msgid "End date"
+msgstr "અંતિમ તારીખ"
+
+msgid "Start date"
+msgstr "શરૂઆતની તારીખ"
+
+msgid "Event type"
+msgstr "પ્રસંગનો પ્રકાર"
+
+msgid "Filter"
+msgstr "ફિલ્ટર"
+
+msgid "GST number"
+msgstr "જીએસટી નંબર"
+
+msgid "Guests"
+msgstr "મહેમાન"
+
+msgid "Hall"
+msgstr "હૉલ"
+
+msgid "Hall name"
+msgstr "હૉલનું નામ"
+
+msgid "History"
+msgstr "ઇતિહાસ"
+
+msgid "Home"
+msgstr "હોમ"
+
+msgid "Logo"
+msgstr "લોગો"
+
+msgid "New booking"
+msgstr "નવું બુકિંગ"
+
+msgid "Next"
+msgstr "આગળ"
+
+msgid "Previous"
+msgstr "પાછળ"
+
+msgid "Next 7 days"
+msgstr "આગામી 7 દિવસ"
+
+msgid "No bookings"
+msgstr "કોઈ બુકિંગ નથી"
+
+msgid "No bookings found."
+msgstr "કોઈ બુકિંગ મળ્યું નથી."
+
+msgid "No payments yet."
+msgstr "હજી કોઈ પેમેન્ટ નથી."
+
+msgid "Notes"
+msgstr "નોંધ"
+
+msgid "Paid"
+msgstr "ચૂકવ્યું"
+
+msgid "Partial"
+msgstr "આંશિક"
+
+msgid "Pending"
+msgstr "બાકી"
+
+msgid "Payment added"
+msgstr "પેમેન્ટ ઉમેર્યું"
+
+msgid "Payment mode"
+msgstr "પેમેન્ટ પદ્ધતિ"
+
+msgid "Payment removed"
+msgstr "પેમેન્ટ કાઢ્યું"
+
+msgid "Payment removed."
+msgstr "પેમેન્ટ કાઢી નાખ્યું."
+
+msgid "Payment saved."
+msgstr "પેમેન્ટ સાચવ્યું."
+
+msgid "Payments"
+msgstr "પેમેન્ટ"
+
+msgid "Pending balance"
+msgstr "બાકી રકમ"
+
+msgid "Phone"
+msgstr "ફોન"
+
+msgid "Photo"
+msgstr "ફોટો"
+
+msgid "Receipt footer / terms"
+msgstr "રસીદ ફૂટર / શરતો"
+
+msgid "Recent payments"
+msgstr "તાજેતરના પેમેન્ટ"
+
+msgid "Remove this payment?"
+msgstr "આ પેમેન્ટ કાઢી નાખવું છે?"
+
+msgid "Reset"
+msgstr "રીસેટ"
+
+msgid "Search name, mobile, date"
+msgstr "નામ, મોબાઇલ, તારીખ શોધો"
+
+msgid "Status"
+msgstr "સ્થિતિ"
+
+msgid "This month's income"
+msgstr "આ મહિનાની આવક"
+
+msgid "Time slot"
+msgstr "સમય"
+
+msgid "Today's events"
+msgstr "આજના પ્રસંગો"
+
+msgid "Total rent"
+msgstr "કુલ ભાડું"
+
+msgid "Add category"
+msgstr "શ્રેણી ઉમેરો"
+
+msgid "Add expense"
+msgstr "ખર્ચ ઉમેરો"
+
+msgid "All categories"
+msgstr "બધી શ્રેણીઓ"
+
+msgid "Amount received"
+msgstr "મળેલી રકમ"
+
+msgid "Amount refunded"
+msgstr "પરત કરેલી રકમ"
+
+msgid "Authorised signature"
+msgstr "અધિકૃત સહી"
+
+msgid "Customer signature"
+msgstr "ગ્રાહકની સહી"
+
+msgid "Back"
+msgstr "પાછા"
+
+msgid "Bill"
+msgstr "બિલ"
+
+msgid "Bill photo"
+msgstr "બિલનો ફોટો"
+
+msgid "Bill photo must be smaller than 5 MB."
+msgstr "બિલનો ફોટો 5 MB થી નાનો હોવો જોઈએ."
+
+msgid "Booking confirmation"
+msgstr "બુકિંગ કન્ફર્મેશન"
+
+msgid "Category"
+msgstr "શ્રેણી"
+
+msgid "Category added."
+msgstr "શ્રેણી ઉમેરાઈ."
+
+msgid "Could not add category (name missing or already exists)."
+msgstr "શ્રેણી ઉમેરી શકાઈ નહીં (નામ નથી અથવા પહેલેથી છે)."
+
+msgid "Customer's language (receipt / WhatsApp)"
+msgstr "ગ્રાહકની ભાષા (રસીદ / વોટ્સએપ)"
+
+msgid "Delete this expense?"
+msgstr "આ ખર્ચ કાઢી નાખવો છે?"
+
+msgid "Download PDF"
+msgstr "PDF ડાઉનલોડ કરો"
+
+msgid "Edit expense"
+msgstr "ખર્ચ સુધારો"
+
+msgid "Event"
+msgstr "પ્રસંગ"
+
+msgid "Event date"
+msgstr "પ્રસંગની તારીખ"
+
+msgid "Event reminder"
+msgstr "પ્રસંગની યાદ"
+
+msgid "Expense deleted."
+msgstr "ખર્ચ કાઢી નાખ્યો."
+
+msgid "Expense saved."
+msgstr "ખર્ચ સાચવ્યો."
+
+msgid "Expenses"
+msgstr "ખર્ચ"
+
+msgid "Net profit (this month)"
+msgstr "ચોખ્ખો નફો (આ મહિને)"
+
+msgid "No expenses found."
+msgstr "કોઈ ખર્ચ મળ્યો નથી."
+
+msgid "Note"
+msgstr "નોંધ"
+
+msgid "Paid so far"
+msgstr "અત્યાર સુધી ચૂકવ્યું"
+
+msgid "Payment receipt"
+msgstr "પેમેન્ટ રસીદ"
+
+msgid "Payment reminder"
+msgstr "પેમેન્ટની યાદ"
+
+msgid "Print"
+msgstr "પ્રિન્ટ"
+
+msgid "Receipt"
+msgstr "રસીદ"
+
+msgid "Received from"
+msgstr "પાસેથી મળ્યા"
+
+msgid "Refund voucher"
+msgstr "રિફંડ વાઉચર"
+
+msgid "This month's expenses"
+msgstr "આ મહિનાનો ખર્ચ"
+
+msgid "Total expenses"
+msgstr "કુલ ખર્ચ"
+
+msgid "Add hall"
+msgstr "હૉલ ઉમેરો"
+
+msgid "Add user"
+msgstr "યુઝર ઉમેરો"
+
+msgid "Backup & Restore"
+msgstr "બેકઅપ અને રિસ્ટોર"
+
+msgid "Backup restored."
+msgstr "બેકઅપ રિસ્ટોર થયું."
+
+msgid "Balance due soon"
+msgstr "બાકી રકમ જલ્દી ચૂકવવાની"
+
+msgid "Balance overdue"
+msgstr "બાકી રકમની મુદત વીતી ગઈ"
+
+msgid "Choose a backup file first."
+msgstr "પહેલા બેકઅપ ફાઇલ પસંદ કરો."
+
+msgid "Clear a box to go back to the built-in message."
+msgstr "મૂળ સંદેશ પર પાછા જવા બોક્સ ખાલી કરો."
+
+msgid "Default language"
+msgstr "ડિફોલ્ટ ભાષા"
+
+msgid "Download Backup"
+msgstr "બેકઅપ ડાઉનલોડ કરો"
+
+msgid "Download backup"
+msgstr "બેકઅપ ડાઉનલોડ"
+
+msgid "Enter a month number from 1 to 12."
+msgstr "1 થી 12 વચ્ચે મહિનાનો નંબર દાખલ કરો."
+
+msgid "Event in %(d)s days"
+msgstr "%(d)s દિવસમાં પ્રસંગ"
+
+msgid "Event today"
+msgstr "આજે પ્રસંગ"
+
+msgid "Event tomorrow"
+msgstr "કાલે પ્રસંગ"
+
+msgid "Event-type-wise"
+msgstr "પ્રસંગના પ્રકાર મુજબ"
+
+msgid "Expense categories"
+msgstr "ખર્ચ શ્રેણીઓ"
+
+msgid ""
+"Expenses are not linked to a hall, so net profit is shown only for all "
+"halls."
+msgstr ""
+"ખર્ચ કોઈ હૉલ સાથે જોડાયેલા નથી, તેથી ચોખ્ખો નફો ફક્ત બધા હૉલ માટે દેખાય છે."
+
+msgid "Expenses by category"
+msgstr "શ્રેણી મુજબ ખર્ચ"
+
+msgid "Financial year starts in month (4 = April)"
+msgstr "નાણાકીય વર્ષ આ મહિનાથી શરૂ (4 = એપ્રિલ)"
+
+msgid "First name"
+msgstr "પહેલું નામ"
+
+msgid "Last name"
+msgstr "અટક"
+
+msgid "From"
+msgstr "થી"
+
+msgid "To"
+msgstr "સુધી"
+
+msgid "Hall saved."
+msgstr "હૉલ સાચવ્યો."
+
+msgid "Hall-wise"
+msgstr "હૉલ મુજબ"
+
+msgid "Halls"
+msgstr "હૉલ"
+
+msgid "Inactive"
+msgstr "નિષ્ક્રિય"
+
+msgid "Income"
+msgstr "આવક"
+
+msgid "Item"
+msgstr "વિગત"
+
+msgid "Value"
+msgstr "કિંમત"
+
+msgid "Language"
+msgstr "ભાષા"
+
+msgid "Latest backups saved on the server:"
+msgstr "સર્વર પર સાચવેલા તાજા બેકઅપ:"
+
+msgid "Leave empty to keep the current password."
+msgstr "હાલનો પાસવર્ડ રાખવા ખાલી છોડો."
+
+msgid "Month"
+msgstr "મહિનો"
+
+msgid "Monthly"
+msgstr "માસિક"
+
+msgid "Monthly income vs expenses"
+msgstr "માસિક આવક વિરુદ્ધ ખર્ચ"
+
+msgid "Net profit"
+msgstr "ચોખ્ખો નફો"
+
+msgid "No data"
+msgstr "કોઈ ડેટા નથી"
+
+msgid "No halls yet."
+msgstr "હજી કોઈ હૉલ નથી."
+
+msgid "No reminders right now."
+msgstr "હમણાં કોઈ રિમાઇન્ડર નથી."
+
+msgid "Notifications"
+msgstr "સૂચનાઓ"
+
+msgid "PIN lock after (minutes, 0 = never)"
+msgstr "આટલી મિનિટ પછી પિન લૉક (0 = ક્યારેય નહીં)"
+
+msgid "Payment received"
+msgstr "પેમેન્ટ મળ્યું"
+
+msgid ""
+"Replaces all current data with the file. A copy of the current data is saved"
+" first. Existing users keep their passwords."
+msgstr ""
+"બધો હાલનો ડેટા ફાઇલથી બદલાઈ જશે. પહેલા હાલના ડેટાની કૉપી સચવાય છે. હાલના "
+"યુઝરના પાસવર્ડ એ જ રહે છે."
+
+msgid "Report"
+msgstr "રિપોર્ટ"
+
+msgid "Reports"
+msgstr "રિપોર્ટ"
+
+msgid "Restore"
+msgstr "રિસ્ટોર"
+
+msgid "Restore failed - nothing was changed."
+msgstr "રિસ્ટોર નિષ્ફળ - કંઈ બદલાયું નથી."
+
+msgid "Role"
+msgstr "ભૂમિકા"
+
+msgid ""
+"Saves all bookings, payments, expenses, halls, settings and users in one "
+"file. Keep it safe: it contains user password hashes. Logo and bill photos "
+"are not included - copy the media folder separately."
+msgstr ""
+"બધા બુકિંગ, પેમેન્ટ, ખર્ચ, હૉલ, સેટિંગ અને યુઝર એક ફાઇલમાં સાચવે છે. તેને "
+"સુરક્ષિત રાખો: તેમાં યુઝર પાસવર્ડ હેશ છે. લોગો અને બિલના ફોટા સામેલ નથી - "
+"media ફોલ્ડર અલગથી કૉપી કરો."
+
+msgid "Settings"
+msgstr "સેટિંગ"
+
+msgid "Settings saved."
+msgstr "સેટિંગ સાચવ્યા."
+
+msgid "Show report"
+msgstr "રિપોર્ટ બતાવો"
+
+msgid "Summary"
+msgstr "સારાંશ"
+
+msgid "This financial year"
+msgstr "આ નાણાકીય વર્ષ"
+
+msgid "This month"
+msgstr "આ મહિનો"
+
+msgid "This will REPLACE all current data. Continue?"
+msgstr "આથી બધો હાલનો ડેટા બદલાઈ જશે. ચાલુ રાખવું છે?"
+
+msgid "Too many wrong PINs. Please login again."
+msgstr "ઘણા ખોટા પિન. કૃપા કરીને ફરી લૉગિન કરો."
+
+msgid "Total bookings"
+msgstr "કુલ બુકિંગ"
+
+msgid "Total income"
+msgstr "કુલ આવક"
+
+msgid "Type RESTORE to confirm"
+msgstr "પુષ્ટિ માટે RESTORE લખો"
+
+msgid "Type RESTORE to confirm."
+msgstr "પુષ્ટિ માટે RESTORE લખો."
+
+msgid "User"
+msgstr "યુઝર"
+
+msgid "User saved."
+msgstr "યુઝર સાચવ્યો."
+
+msgid "Users"
+msgstr "યુઝર"
+
+msgid "WhatsApp messages"
+msgstr "વોટ્સએપ સંદેશા"
+
+msgid "WhatsApp messages saved."
+msgstr "વોટ્સએપ સંદેશા સાચવ્યા."
+
+msgid "You can use these placeholders:"
+msgstr "તમે આ પ્લેસહોલ્ડર વાપરી શકો છો:"
+
+msgid "You cannot remove your own Owner access."
+msgstr "તમે તમારો પોતાનો Owner એક્સેસ કાઢી શકતા નથી."
+
+msgid "A PIN is set."
+msgstr "પિન સેટ છે."
+
+msgid "No PIN is set."
+msgstr "પિન સેટ નથી."
+
+msgid "Change / remove PIN"
+msgstr "પિન બદલો / કાઢો"
+
+msgid "Check your email"
+msgstr "તમારો ઇમેઇલ તપાસો"
+
+msgid "Click the link below to set a new password:"
+msgstr "નવો પાસવર્ડ સેટ કરવા નીચેની લિંક પર ક્લિક કરો:"
+
+msgid "Could not create the image. Use WhatsApp (text) instead."
+msgstr "ઇમેજ બની શકી નહીં. તેના બદલે WhatsApp (ટેક્સ્ટ) વાપરો."
+
+msgid "Current PIN"
+msgstr "હાલનો પિન"
+
+msgid "Current PIN is wrong."
+msgstr "હાલનો પિન ખોટો છે."
+
+msgid "Customer's language"
+msgstr "ગ્રાહકની ભાષા"
+
+msgid "Discount (%)"
+msgstr "ડિસ્કાઉન્ટ (%)"
+
+msgid "Discount (₹)"
+msgstr "ડિસ્કાઉન્ટ (₹)"
+
+msgid "Email (for password reset)"
+msgstr "ઇમેઇલ (પાસવર્ડ રીસેટ માટે)"
+
+msgid ""
+"Enter the email address saved in your account. We will send a link to set a "
+"new password."
+msgstr ""
+"તમારા ખાતામાં સાચવેલો ઇમેઇલ દાખલ કરો. અમે નવો પાસવર્ડ સેટ કરવાની લિંક "
+"મોકલીશું."
+
+msgid "Get a new link"
+msgstr "નવી લિંક મેળવો"
+
+msgid "Hello"
+msgstr "નમસ્તે"
+
+msgid ""
+"If that email belongs to an account, a reset link has been sent. It is valid"
+" for 3 hours. Check the spam folder too."
+msgstr ""
+"જો તે ઇમેઇલ કોઈ ખાતાનો હોય, તો રીસેટ લિંક મોકલી દીધી છે. તે 3 કલાક માન્ય છે."
+" સ્પામ ફોલ્ડર પણ તપાસો."
+
+msgid "Link expired"
+msgstr "લિંકની મુદત પૂરી"
+
+msgid "Lock now"
+msgstr "હમણાં લૉક કરો"
+
+msgid "New PIN (4 digits)"
+msgstr "નવો પિન (4 અંક)"
+
+msgid ""
+"No email in your account? Ask the Owner to set a new password for you (Menu "
+"-> Users)."
+msgstr "ખાતામાં ઇમેઇલ નથી? Owner પાસે નવો પાસવર્ડ સેટ કરાવો (મેનુ -> યુઝર)."
+
+msgid "PIN removed."
+msgstr "પિન કાઢી નાખ્યો."
+
+msgid "Password changed"
+msgstr "પાસવર્ડ બદલાઈ ગયો"
+
+msgid "Quick-lock PIN"
+msgstr "ક્વિક-લૉક પિન"
+
+msgid ""
+"Receipt image saved. In the WhatsApp chat that opened, attach the saved "
+"image (paperclip)."
+msgstr ""
+"રસીદની ઇમેજ સાચવાઈ. ખુલેલી WhatsApp ચેટમાં સાચવેલી ઇમેજ જોડો (પેપરક્લિપ)."
+
+msgid "Refund given"
+msgstr "રિફંડ આપ્યું"
+
+msgid "Remove PIN"
+msgstr "પિન કાઢો"
+
+msgid "Remove PIN: enter current PIN"
+msgstr "પિન કાઢવા હાલનો પિન દાખલ કરો"
+
+msgid "Remove the PIN?"
+msgstr "પિન કાઢવો છે?"
+
+msgid "Scan to pay balance"
+msgstr "બાકી રકમ ચૂકવવા સ્કેન કરો"
+
+msgid "Send reset link"
+msgstr "રીસેટ લિંક મોકલો"
+
+msgid "Set a PIN first."
+msgstr "પહેલા પિન સેટ કરો."
+
+msgid "Set a new password"
+msgstr "નવો પાસવર્ડ સેટ કરો"
+
+msgid ""
+"The link is valid for 3 hours. If you did not ask for this, ignore this "
+"email."
+msgstr "લિંક 3 કલાક માન્ય છે. જો તમે આ માંગ્યું ન હોય તો આ ઇમેઇલ અવગણો."
+
+msgid "The lock time is set by the Owner in Settings."
+msgstr "લૉકનો સમય Owner સેટિંગમાં નક્કી કરે છે."
+
+msgid "This reset link is invalid or already used."
+msgstr "આ રીસેટ લિંક અમાન્ય છે અથવા પહેલેથી વપરાઈ ગઈ છે."
+
+msgid "Today"
+msgstr "આજે"
+
+msgid "UPI ID (for pay-balance QR on receipts)"
+msgstr "UPI ID (રસીદ પર બાકી રકમના QR માટે)"
+
+msgid "Use either Discount (₹) or Discount (%), not both."
+msgstr "ડિસ્કાઉન્ટ (₹) અથવા ડિસ્કાઉન્ટ (%) માંથી એક જ વાપરો, બંને નહીં."
+
+msgid "Use either ₹ or % - not both."
+msgstr "₹ અથવા % માંથી એક જ વાપરો - બંને નહીં."
+
+msgid "What is this PIN for?"
+msgstr "આ પિન શેના માટે છે?"
+
+msgid "WhatsApp (receipt image)"
+msgstr "WhatsApp (રસીદ ઇમેજ)"
+
+msgid "WhatsApp (text)"
+msgstr "WhatsApp (ટેક્સ્ટ)"
+
+msgid "Yearly profit"
+msgstr "વાર્ષિક નફો"
+
+msgid ""
+"You still login with username and password. The PIN only locks the screen "
+"when you are idle (or when you press 'Lock now'), so nobody else can use "
+"your open session while you are away. Then you unlock with 4 digits instead "
+"of typing the password again."
+msgstr ""
+"લૉગિન હજી પણ યુઝરનેમ અને પાસવર્ડથી જ થાય છે. પિન ફક્ત ત્યારે સ્ક્રીન લૉક કરે"
+" છે જ્યારે તમે નિષ્ક્રિય હો (અથવા 'હમણાં લૉક કરો' દબાવો), જેથી તમે દૂર હો "
+"ત્યારે બીજું કોઈ તમારું ખુલ્લું સેશન વાપરી ન શકે. પછી તમે પાસવર્ડ ફરી લખવાને"
+" બદલે 4 અંકથી અનલૉક કરો છો."
+
+msgid "Install app"
+msgstr "એપ ઇન્સ્ટોલ કરો"
+
+msgid "No internet connection"
+msgstr "ઇન્ટરનેટ કનેક્શન નથી"
+
+msgid ""
+"The app needs the internet to show your bookings. Please check your "
+"connection and try again."
+msgstr ""
+"તમારા બુકિંગ બતાવવા એપને ઇન્ટરનેટ જોઈએ. કૃપા કરીને કનેક્શન તપાસો અને ફરી "
+"પ્રયત્ન કરો."
+
+msgid "Try again"
+msgstr "ફરી પ્રયત્ન કરો"
+
+msgid "Hall bookings, payments and receipts"
+msgstr "હૉલ બુકિંગ, પેમેન્ટ અને રસીદો"

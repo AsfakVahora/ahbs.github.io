@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="max-w-md mx-auto mt-6 bg-white rounded-2xl shadow p-6">
+  <h1 class="text-xl font-semibold mb-2">🔒 {% trans "Quick-lock PIN" %}</h1>
+  <div class="bg-teal-50 text-teal-900 rounded-lg p-3 text-sm mb-4 space-y-1">
+    <p><b>{% trans "What is this PIN for?" %}</b></p>
+    <p>{% trans "You still login with username and password. The PIN only locks the screen when you are idle (or when you press 'Lock now'), so nobody else can use your open session while you are away. Then you unlock with 4 digits instead of typing the password again." %}</p>
+    <p>{% trans "The lock time is set by the Owner in Settings." %}</p>
+  </div>
+  <p class="text-sm mb-3">{% if user.pin_hash %}✅ {% trans "A PIN is set." %}{% else %}⚠️ {% trans "No PIN is set." %}{% endif %}</p>
+  <form method="post">{% csrf_token %}
+    {% if user.pin_hash %}<label class="block text-sm mb-1">{% trans "Current PIN" %}</label>
+    <input name="current_pin" type="password" inputmode="numeric" maxlength="4" required class="w-full border rounded-lg px-3 py-3 text-center text-2xl tracking-widest mb-3">{% endif %}
+    <label class="block text-sm mb-1">{% if user.pin_hash %}{% trans "New PIN (4 digits)" %}{% else %}{% trans "Set 4-digit PIN" %}{% endif %}</label>
+    <input name="pin" inputmode="numeric" maxlength="4" pattern="\d{4}" required class="w-full border rounded-lg px-3 py-3 text-center text-2xl tracking-widest mb-4">
+    <button class="w-full bg-teal-600 text-white rounded-lg py-3 font-semibold">{% trans "Save" %}</button>
+  </form>
+  {% if user.pin_hash %}
+  <form method="post" action="{% url 'remove_pin' %}" class="mt-4 border-t pt-4" onsubmit="return confirm('{% trans "Remove the PIN?" %}')">{% csrf_token %}
+    <label class="block text-sm mb-1">{% trans "Remove PIN: enter current PIN" %}</label>
+    <input name="current_pin" type="password" inputmode="numeric" maxlength="4" required class="w-full border rounded-lg px-3 py-2 text-center tracking-widest mb-2">
+    <button class="w-full bg-red-100 text-red-800 rounded-lg py-2">{% trans "Remove PIN" %}</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

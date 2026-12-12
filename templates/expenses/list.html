@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load i18n hb %}
+{% block title %}{% trans "Expenses" %}{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-semibold">{% trans "Expenses" %}</h1>
+  <a href="{% url 'expense_new' %}" class="bg-teal-600 text-white rounded-lg px-4 py-2 font-semibold">+ {% trans "Add expense" %}</a>
+</div>
+<form method="get" class="bg-white rounded-xl shadow p-3 mb-4 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
+  <input type="month" name="month" value="{{ month }}" class="border rounded-lg px-2 py-2">
+  <input type="date" name="date" value="{{ date }}" class="border rounded-lg px-2 py-2">
+  <select name="category" class="border rounded-lg px-2 py-2"><option value="">{% trans "All categories" %}</option>
+    {% for c in categories %}<option value="{{ c.id }}" {% if cat == c.id|stringformat:'s' %}selected{% endif %}>{{ c.display_name }}</option>{% endfor %}</select>
+  <button class="bg-slate-800 text-white rounded-lg px-4 py-2">{% trans "Filter" %}</button>
+  <a href="{% url 'expense_list' %}" class="text-center py-2 text-slate-500 underline">{% trans "Reset" %}</a>
+</form>
+<div class="grid md:grid-cols-3 gap-3 mb-4">
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Total expenses" %}</div><div class="text-2xl font-semibold text-amber-700">{{ total|inr }}</div></div>
+  <div class="bg-white rounded-xl shadow p-4 md:col-span-2 text-sm">{% for r in by_cat %}
+    <div class="flex justify-between py-0.5"><span>{% get_current_language as L %}{% if L == 'hi' and r.category__name_hi %}{{ r.category__name_hi }}{% elif L == 'gu' and r.category__name_gu %}{{ r.category__name_gu }}{% else %}{{ r.category__name }}{% endif %}</span><b>{{ r.t|inr }}</b></div>
+    {% empty %}<span class="text-slate-500">{% trans "No expenses found." %}</span>{% endfor %}</div>
+</div>
+<div class="space-y-3">
+{% for d, g in days.items %}
+  <div class="bg-white rounded-xl shadow">
+    <div class="flex justify-between px-4 py-2 bg-slate-100 rounded-t-xl text-sm font-semibold"><span>{{ d|date:"d/m/Y" }}</span><span>{{ g.total|inr }}</span></div>
+    <div class="divide-y">{% for e in g.items %}
+      <div class="p-3 flex items-center justify-between gap-2 text-sm">
+        <div><b>{{ e.category.display_name }}</b> <span class="text-slate-500">· {{ e.get_mode_display }}</span>
+          {% if e.note %}<div class="text-slate-500">{{ e.note }}</div>{% endif %}
+          {% if e.bill %}<a href="{{ e.bill.url }}" target="_blank" class="text-teal-700 underline text-xs">📎 {% trans "Bill" %}</a>{% endif %}</div>
+        <div class="flex items-center gap-3 shrink-0"><b class="text-amber-700">{{ e.amount|inr }}</b>
+          <a href="{% url 'expense_edit' e.pk %}">✏️</a>
+          <form method="post" action="{% url 'expense_delete' e.pk %}" onsubmit="return confirm('{% trans "Delete this expense?" %}')">{% csrf_token %}<button class="text-red-600">✕</button></form></div>
+      </div>{% endfor %}</div>
+  </div>
+{% empty %}<div class="bg-white rounded-xl shadow p-10 text-center text-slate-500">📭 {% trans "No expenses found." %}</div>{% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}<div class="flex justify-center gap-3 mt-4 text-sm items-center">
+  {% if page.has_previous %}<a class="underline" href="?{{ qs }}&page={{ page.previous_page_number }}">← {% trans "Previous" %}</a>{% endif %}
+  <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="underline" href="?{{ qs }}&page={{ page.next_page_number }}">{% trans "Next" %} →</a>{% endif %}</div>{% endif %}
+
+<details class="mt-6 bg-white rounded-xl shadow p-4 text-sm">
+  <summary class="cursor-pointer font-semibold">➕ {% trans "Add category" %}</summary>
+  <form method="post" action="{% url 'category_add' %}" class="grid md:grid-cols-4 gap-2 mt-3">{% csrf_token %}
+    <input name="name" required placeholder="English" class="border rounded-lg px-3 py-2">
+    <input name="name_hi" placeholder="हिन्दी" class="border rounded-lg px-3 py-2">
+    <input name="name_gu" placeholder="ગુજરાતી" class="border rounded-lg px-3 py-2">
+    <button class="bg-teal-600 text-white rounded-lg px-4 py-2">{% trans "Save" %}</button>
+  </form>
+</details>
+{% endblock %}

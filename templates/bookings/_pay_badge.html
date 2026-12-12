@@ -1,0 +1,1 @@
+{% load i18n hb %}<span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ s|pay_class }}">{% if s == 'paid' %}{% trans "Paid" %}{% elif s == 'partial' %}{% trans "Partial" %}{% else %}{% trans "Pending" %}{% endif %}</span>

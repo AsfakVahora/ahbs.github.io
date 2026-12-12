@@ -1,0 +1,109 @@
+{% load i18n hb %}<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ p.receipt_no }}</title>
+<style>
+@font-face{font-family:"HB";src:url("{{ fonts.sans_r }}");font-weight:400}
+@font-face{font-family:"HB";src:url("{{ fonts.sans_b }}");font-weight:700}
+@font-face{font-family:"HBG";src:url("{{ fonts.gu_r }}");font-weight:400}
+@font-face{font-family:"HBG";src:url("{{ fonts.gu_b }}");font-weight:700}
+@font-face{font-family:"HBD";src:url("{{ fonts.hi_r }}");font-weight:400}
+@font-face{font-family:"HBD";src:url("{{ fonts.hi_b }}");font-weight:700}
+@page{size:A5;margin:8mm}
+*{box-sizing:border-box}
+body{font-family:"HB","HBG","HBD",sans-serif;color:#111;margin:0;background:#f4f1e8;font-size:13px}
+.bar{max-width:640px;margin:12px auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 8px}
+.bar a,.bar button{background:#52633c;color:#fff;border:0;border-radius:8px;padding:9px 14px;text-decoration:none;font:inherit;cursor:pointer}
+.bar a.alt{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+.bar a.on{outline:2px solid #0f172a}
+.sheet{max-width:640px;margin:0 auto 20px;background:#fff;border:2px solid #52633c;border-radius:10px;padding:18px}
+.head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #52633c;padding-bottom:10px}
+.head img{width:56px;height:56px;object-fit:contain}
+.head h1{margin:0;font-size:20px;color:#374726}
+.muted{color:#475569;font-size:12px}
+.title{display:flex;justify-content:space-between;margin:12px 0 8px;font-weight:700;font-size:15px}
+.tag{background:#52633c;color:#fff;padding:2px 10px;border-radius:99px;font-size:12px}
+.tag.refund{background:#be123c}
+table{width:100%;border-collapse:collapse}
+td{padding:5px 0;vertical-align:top}
+td.k{color:#475569;width:38%}
+.amount{margin:12px 0;border:1px dashed #52633c;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.amount b{font-size:24px;color:#374726}
+.sum{background:#f8fafc;border-radius:8px;padding:8px 10px;margin-top:8px}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.sign{display:flex;justify-content:space-between;margin-top:42px}
+.sign div{border-top:1px solid #111;padding-top:4px;width:44%;text-align:center;font-size:12px}
+.foot{margin-top:12px;font-size:11px;color:#475569;white-space:pre-line}
+.qr{width:74px;height:74px}.qr svg{width:100%;height:100%}
+@media print{body{background:#fff}.bar{display:none}.sheet{border-radius:0;margin:0;max-width:none}}
+{% if pdf %}.bar{display:none}body{background:#fff}.sheet{margin:0;max-width:none}{% endif %}
+</style></head><body>
+{% if not pdf %}
+<div class="bar">
+  <button onclick="window.print()">🖨️ {% trans "Print" %}</button>
+  <a href="{% url 'receipt_pdf' p.pk %}?lang={{ lang }}">⬇️ {% trans "Download PDF" %}</a>
+  <button type="button" id="wa-image" style="background:#16a34a">💬 {% trans "WhatsApp (receipt image)" %}</button>
+  <a href="{{ wa_url }}" target="_blank" rel="noopener" style="background:#15803d">💬 {% trans "WhatsApp (text)" %}</a>
+  <a class="alt" href="{% url 'booking_detail' b.pk %}">← {% trans "Back" %}</a>
+  <span style="flex:1"></span>
+  {% for code, label in langs %}<a class="alt {% if code == lang %}on{% endif %}" href="?lang={{ code }}">{{ label }}</a>{% endfor %}
+</div>
+{% endif %}
+<div class="sheet" id="receipt-sheet">
+  <div class="head">
+    {% if logo %}<img src="{{ logo }}" alt="">{% endif %}
+    <div><h1>{{ profile.name }}</h1>
+      <div class="muted">{{ profile.address }}{% if profile.phone %} · 📞 {{ profile.phone }}{% endif %}{% if profile.gst_no %} · GST: {{ profile.gst_no }}{% endif %}</div></div>
+  </div>
+  <div class="title"><span>{% if p.kind == 'refund' %}{% trans "Refund voucher" %}{% else %}{% trans "Payment receipt" %}{% endif %}
+      <span class="tag {{ p.kind }}">{{ p.get_kind_display }}</span></span><span>{{ p.receipt_no }}</span></div>
+  <table>
+    <tr><td class="k">{% trans "Date" %}</td><td>{{ p.date|date:"d/m/Y" }}</td></tr>
+    <tr><td class="k">{% trans "Received from" %}</td><td><b>{{ c.name }}</b> · {{ c.mobile }}</td></tr>
+    <tr><td class="k">{% trans "Event" %}</td><td>{{ b.get_event_type_display }}{% if b.groom_name or b.bride_name %} ({{ b.groom_name }}{% if b.groom_name and b.bride_name %} &amp; {% endif %}{{ b.bride_name }}){% endif %}</td></tr>
+    <tr><td class="k">{% trans "Hall" %}</td><td>{{ b.hall.name }}</td></tr>
+    <tr><td class="k">{% trans "Event date" %}</td><td>{{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %} · {{ b.get_slot_display }}</td></tr>
+    <tr><td class="k">{% trans "Payment mode" %}</td><td>{{ p.get_mode_display }}{% if p.reference_no %} · {{ p.reference_no }}{% endif %}</td></tr>
+  </table>
+  <div class="amount">
+    <div><div class="muted">{% if p.kind == 'refund' %}{% trans "Amount refunded" %}{% else %}{% trans "Amount received" %}{% endif %}</div><b>{{ p.amount|inr }}</b>
+      <div class="muted" style="margin-top:4px">{{ words }}</div></div>
+    {% if qr_svg %}<div style="text-align:center"><div class="qr">{{ qr_svg|safe }}</div><div class="muted" style="font-size:10px;max-width:90px">{% trans "Scan to pay balance" %}</div></div>{% endif %}
+  </div>
+  <div class="sum">
+    <div><span>{% trans "Total rent" %}</span><span>{{ b.total_rent|inr }}</span></div>
+    {% if b.discount %}<div><span>{% trans "Discount" %}{% if b.discount_percent %} ({{ b.discount_percent|floatformat:"-2" }}%){% endif %}</span><span>- {{ b.discount|inr }}</span></div>{% endif %}
+    <div><span>{% trans "Paid so far" %}</span><span>{{ paid_upto|inr }}</span></div>
+    <div><b>{% trans "Balance" %}</b><b>{{ balance_after|inr }}</b></div>
+  </div>
+  {% if p.note %}<div class="muted" style="margin-top:8px">{{ p.note }}</div>{% endif %}
+  <div class="sign"><div>{% trans "Customer signature" %}</div><div>{% trans "Authorised signature" %}</div></div>
+  {% if profile.receipt_footer %}<div class="foot">{{ profile.receipt_footer }}</div>{% endif %}
+</div>
+{% if not pdf %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById("wa-image"); if (!btn) return;
+  var text = "{{ wa_text|escapejs }}";
+  var waUrl = "{{ wa_url|escapejs }}", name = "{{ p.receipt_no }}.png";
+  btn.addEventListener("click", async function () {
+    var old = btn.textContent; btn.textContent = "…"; btn.disabled = true;
+    try {
+      var canvas = await html2canvas(document.getElementById("receipt-sheet"), {scale: 2, backgroundColor: "#ffffff"});
+      var blob = await new Promise(function (r) { canvas.toBlob(r, "image/png"); });
+      var file = new File([blob], name, {type: "image/png"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) {
+        await navigator.share({files: [file], text: text});          // phone: pick WhatsApp -> image + message
+      } else {                                                       // computer: save image, then open WhatsApp chat
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        window.open(waUrl, "_blank");
+        alert("{% trans 'Receipt image saved. In the WhatsApp chat that opened, attach the saved image (paperclip).' %}");
+      }
+    } catch (e) { if (e && e.name !== "AbortError") alert("{% trans 'Could not create the image. Use WhatsApp (text) instead.' %}"); }
+    btn.textContent = old; btn.disabled = false;
+  });
+})();
+</script>
+{% endif %}
+</body></html>

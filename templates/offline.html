@@ -1,0 +1,7 @@
+{% load i18n static %}<!doctype html><html lang="{{ LANGUAGE_CODE }}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0d9488"><title>Offline</title>
+<style>body{font-family:system-ui,"Noto Sans Gujarati","Noto Sans Devanagari",sans-serif;background:#f8fafc;color:#0f172a;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:16px}
+.c{max-width:360px}.i{font-size:56px}button{background:#0d9488;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;margin-top:14px}</style></head>
+<body><div class="c"><div class="i">📡</div><h1>{% trans "No internet connection" %}</h1>
+<p>{% trans "The app needs the internet to show your bookings. Please check your connection and try again." %}</p>
+<button onclick="location.href='/'">{% trans "Try again" %}</button></div></body></html>

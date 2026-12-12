@@ -1,0 +1,15 @@
+# /etc/systemd/system/hallbooking.service
+[Unit]
+Description=Hall Booking Manager (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=hall
+Group=www-data
+WorkingDirectory=/srv/hallbooking
+EnvironmentFile=/srv/hallbooking/.env
+ExecStart=/srv/hallbooking/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 60
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

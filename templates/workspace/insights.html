@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load i18n %}{% block title %}Analytics · Anand Hall{% endblock %}{% block content %}
+<div class="studio-page-heading"><div><span class="studio-eyebrow">ADMIN WORKSPACE / ANALYTICS</span><h1>Make your next decision with clarity.</h1><p>Understand demand, venue utilization, collections and spending.</p></div><a class="studio-btn secondary" href="{% url 'reports' %}">Detailed reports</a></div>
+{% include 'workspace/_charts.html' with full_analytics=True %}
+{% endblock %}

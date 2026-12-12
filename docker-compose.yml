@@ -1,0 +1,30 @@
+# docker compose up --build -d     (first time: docker compose exec web python manage.py createsuperuser)
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: {POSTGRES_DB: hallbooking, POSTGRES_USER: hall, POSTGRES_PASSWORD: "${DB_PASSWORD:-change-this-db-password}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U hall -d hallbooking"], interval: 10s, timeout: 5s, retries: 5}
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgres://hall:${DB_PASSWORD:-change-this-db-password}@db:5432/hallbooking"
+      DEBUG: "False"
+      SECURE_SSL_REDIRECT: "${SECURE_SSL_REDIRECT:-False}"   # set True once HTTPS (reverse proxy) is in front
+    ports: ["8000:8000"]
+    volumes: [media:/app/media, backups:/app/backups]
+    depends_on: {db: {condition: service_healthy}}
+  backup:                      # daily JSON backup at 02:00, keeps the last 30
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgres://hall:${DB_PASSWORD:-change-this-db-password}@db:5432/hallbooking"
+      DEBUG: "False"
+    volumes: [backups:/app/backups]
+    depends_on: {db: {condition: service_healthy}}
+    command: ["sh", "-c", "while true; do sleep $$(( (86400 + 7200 - $$(date +%s) % 86400) % 86400 )); python manage.py backup_db --keep 30; sleep 60; done"]
+volumes: {pgdata: {}, media: {}, backups: {}}

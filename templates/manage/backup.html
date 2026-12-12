@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Backup & Restore" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">💾 {% trans "Backup & Restore" %}</h1>
+<div class="grid md:grid-cols-2 gap-4 max-w-4xl">
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h2 class="font-semibold mb-2">{% trans "Download backup" %}</h2>
+    <p class="text-sm text-slate-600 mb-3">{% trans "Saves all bookings, payments, expenses, halls, settings and users in one file. Keep it safe: it contains user password hashes. Logo and bill photos are not included - copy the media folder separately." %}</p>
+    <a href="{% url 'backup_download' %}" class="inline-block bg-teal-600 text-white rounded-lg px-5 py-3 font-semibold">⬇ {% trans "Download Backup" %}</a>
+    {% if files %}<p class="text-xs text-slate-500 mt-4">{% trans "Latest backups saved on the server:" %}<br>{% for f in files %}{{ f }}<br>{% endfor %}</p>{% endif %}
+  </div>
+  <form method="post" action="{% url 'backup_restore' %}" enctype="multipart/form-data" class="bg-white rounded-2xl shadow p-5 border border-rose-200"
+        onsubmit="return confirm('{% trans "This will REPLACE all current data. Continue?" %}')">{% csrf_token %}
+    <h2 class="font-semibold mb-2 text-rose-700">{% trans "Restore" %}</h2>
+    <p class="text-sm text-slate-600 mb-3">{% trans "Replaces all current data with the file. A copy of the current data is saved first. Existing users keep their passwords." %}</p>
+    <input type="file" name="file" accept=".json,application/json" required class="w-full mb-3 text-sm">
+    <input name="confirm" placeholder="{% trans 'Type RESTORE to confirm' %}" required class="w-full border rounded-lg px-3 py-2 mb-3">
+    <button class="bg-rose-600 text-white rounded-lg px-5 py-3 font-semibold">{% trans "Restore" %}</button>
+  </form>
+</div>
+{% endblock %}

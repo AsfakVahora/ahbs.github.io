@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Settings" %}{% endblock %}
+{% block content %}<div class="studio-page-heading"><div><span class="studio-eyebrow">ADMINISTRATION / SETTINGS</span><h1>Make this workspace yours.</h1><p>Business identity, receipt preferences, language, notifications and access.</p></div></div><div class="studio-platform-grid"><a class="studio-card" href="{% url 'team' %}"><h3>Team & access</h3><p class="studio-muted">Roles, restrictions and immediate revocation.</p></a><a class="studio-card" href="{% url 'social_connections' %}"><h3>Social connections</h3><p class="studio-muted">Prepare Instagram, Facebook, YouTube and WhatsApp.</p></a><a class="studio-card" href="{% url 'backup' %}"><h3>Backup & restore</h3><p class="studio-muted">Protect your venue records and workspace settings.</p></a><a class="studio-card" href="{% url 'audit_log' %}"><h3>Activity history</h3><p class="studio-muted">Review access and content changes.</p></a></div>
+<h1 class="text-2xl font-semibold mb-4">{% trans "Settings" %}</h1>
+<div class="flex flex-wrap gap-2 mb-4 text-sm">
+  <a href="{% url 'hall_list' %}" class="bg-white rounded-lg shadow px-4 py-2">🏛️ {% trans "Halls" %}</a>
+  <a href="{% url 'user_list' %}" class="bg-white rounded-lg shadow px-4 py-2">👤 {% trans "Users" %}</a>
+  <a href="{% url 'backup' %}" class="bg-white rounded-lg shadow px-4 py-2">💾 {% trans "Backup & Restore" %}</a>
+</div>
+<form method="post" enctype="multipart/form-data" class="bg-white rounded-2xl shadow p-4 md:p-6 grid md:grid-cols-2 gap-4 max-w-4xl mb-8">{% csrf_token %}
+  <h2 class="md:col-span-2 font-semibold text-lg">{% trans "Business profile" %}</h2>
+  {% for field in form %}<div class="{% if field.name == 'address' or field.name == 'receipt_footer' %}md:col-span-2{% endif %}">
+    <label class="block text-sm font-medium mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% if field.name == 'logo' and profile.logo %}<img src="{{ profile.logo.url }}" class="h-12 mt-2" alt="">{% endif %}
+    {% for e in field.errors %}<p class="text-red-600 text-xs mt-1">{{ e }}</p>{% endfor %}</div>{% endfor %}
+  <div class="md:col-span-2"><button class="bg-teal-600 text-white rounded-lg px-6 py-3 font-semibold">{% trans "Save" %}</button></div>
+</form>
+
+<form method="post" class="bg-white rounded-2xl shadow p-4 md:p-6 max-w-4xl">{% csrf_token %}<input type="hidden" name="section" value="whatsapp">
+  <h2 class="font-semibold text-lg mb-1">💬 {% trans "WhatsApp messages" %}</h2>
+  <p class="text-xs text-slate-500 mb-4">{% trans "You can use these placeholders:" %} <code>{{ placeholders }}</code></p>
+  {% for m in wa %}<div class="mb-5"><h3 class="font-medium mb-1">{{ m.title }}</h3>
+    {% for l in m.langs %}<label class="block text-xs text-slate-500 mt-2">{% if l.lang == 'gu' %}ગુજરાતી{% elif l.lang == 'hi' %}हिन्दी{% else %}English{% endif %}</label>
+      <textarea name="wa_{{ m.key }}_{{ l.lang }}" rows="3" class="w-full border rounded-lg px-3 py-2 text-sm">{{ l.body }}</textarea>{% endfor %}</div>{% endfor %}
+  <button class="bg-teal-600 text-white rounded-lg px-6 py-3 font-semibold">{% trans "Save" %}</button>
+  <p class="text-xs text-slate-500 mt-2">{% trans "Clear a box to go back to the built-in message." %}</p>
+</form>
+{% endblock %}

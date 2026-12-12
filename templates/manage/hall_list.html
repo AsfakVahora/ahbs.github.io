@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n hb %}
+{% block title %}{% trans "Halls" %}{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4"><h1 class="text-2xl font-semibold">{% trans "Halls" %}</h1>
+  <a href="{% url 'hall_new' %}" class="bg-teal-600 text-white rounded-lg px-4 py-2 font-semibold">+ {% trans "Add hall" %}</a></div>
+<div class="grid md:grid-cols-2 gap-3">{% for h in halls %}
+  <a href="{% url 'hall_edit' h.pk %}" class="bg-white rounded-xl shadow p-4 flex items-center gap-3 {% if not h.is_active %}opacity-50{% endif %}">
+    <i class="w-5 h-5 rounded-full shrink-0" style="background:{{ h.colour }}"></i>
+    <div class="flex-1"><b>{{ h.name }}</b><div class="text-sm text-slate-500">{{ h.capacity }} {% trans "Guests" %} · {{ h.rate|inr }}{% if not h.is_active %} · {% trans "Inactive" %}{% endif %}</div></div>✏️</a>
+{% empty %}<p class="text-slate-500">{% trans "No halls yet." %}</p>{% endfor %}</div>
+{% endblock %}

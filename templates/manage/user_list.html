@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Users" %}{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4"><h1 class="text-2xl font-semibold">{% trans "Users" %}</h1>
+  <a href="{% url 'user_new' %}" class="bg-teal-600 text-white rounded-lg px-4 py-2 font-semibold">+ {% trans "Add user" %}</a></div>
+<div class="bg-white rounded-xl shadow divide-y">{% for u in users %}
+  <a href="{% url 'user_edit' u.pk %}" class="flex items-center justify-between p-4 {% if not u.is_active %}opacity-50{% endif %}">
+    <div><b>{{ u.get_full_name|default:u.username }}</b> <span class="text-slate-500 text-sm">@{{ u.username }}{% if u.mobile %} · {{ u.mobile }}{% endif %}</span></div>
+    <span class="text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">{{ u.get_role_display }}</span></a>{% endfor %}</div>
+{% endblock %}

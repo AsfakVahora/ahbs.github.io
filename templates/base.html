@@ -1,0 +1,91 @@
+{% load i18n static hb %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="manifest" href="{% url 'manifest' %}">
+  {% load static %}<link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hall Booking">
+  <title>{% block title %}Hall Booking Manager{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>body{font-family:'Inter','Noto Sans Gujarati','Noto Sans Devanagari',sans-serif}</style>
+  <link rel="stylesheet" href="{% static 'css/admin-ozylix.css' %}">
+  <script defer src="{% static 'js/admin-navigation.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/admin-studio.css' %}">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="{% static 'js/admin-studio.js' %}"></script>
+</head>
+<body class="hb-admin bg-slate-50 text-slate-800 min-h-screen{% if user.is_authenticated %} hb-authenticated{% endif %}">
+{% if user.is_authenticated %}
+<nav aria-label="{% trans 'Account' %}" class="hb-topbar bg-teal-600 text-white shadow" x-data="{open:false}">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-5">
+      <button type="button" class="hb-menu-toggle" data-menu-open aria-controls="admin-menu" aria-haspopup="dialog" aria-label="{% trans 'Menu' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a href="{% url 'dashboard' %}" class="hb-wordmark font-semibold text-lg">AHBS <span>· Admin workspace</span></a>
+
+    </div>
+    <div class="flex items-center gap-3"><button type="button" class="studio-theme-toggle" data-theme-toggle aria-label="Toggle dark appearance">◐</button>
+      <form action="{% url 'set_language' %}" method="post" class="flex">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="language" onchange="this.form.submit()" class="bg-teal-700 rounded px-2 py-1 text-sm">
+          {% get_language_info_list for LANGUAGES as languages %}
+          {% for l in languages %}<option value="{{ l.code }}" {% if l.code == LANG %}selected{% endif %}>{{ l.name_local }}</option>{% endfor %}
+        </select>
+      </form>
+      <a href="{% url 'notifications' %}" class="relative text-xl" x-data="{n:0}" x-init="fetch('{% url 'notifications_count' %}').then(r=>r.json()).then(d=>n=d.count).catch(()=>{})" title="{% trans 'Notifications' %}">🔔<span x-show="n>0" x-cloak x-text="n" class="absolute -top-1 -right-2 bg-rose-600 text-white text-[10px] rounded-full px-1.5"></span></a>
+      <button type="button" @click="open=!open" :aria-expanded="open" aria-controls="account-menu" class="text-sm underline">{{ user.get_username }}</button>
+    </div>
+  </div>
+  <div id="account-menu" x-show="open" x-cloak class="hb-account-menu bg-teal-700 px-4 py-2 text-sm flex flex-wrap gap-4 justify-end">
+    {% if user.is_manager_or_above %}<a href="{% url 'expense_list' %}" class="md:hidden">{% trans "Expenses" %}</a><a href="{% url 'reports' %}" class="md:hidden">{% trans "Reports" %}</a><a href="{% url 'hall_list' %}">{% trans "Halls" %}</a>{% endif %}
+    {% if user.is_owner %}<a href="{% url 'user_list' %}">{% trans "Users" %}</a><a href="{% url 'backup' %}">{% trans "Backup & Restore" %}</a><a href="{% url 'settings' %}">{% trans "Settings" %}</a>{% endif %}
+    <button type="button" id="pwa-install" class="hidden">📲 {% trans "Install app" %}</button>
+    {% if user.pin_hash %}<form action="{% url 'lock_now' %}" method="post">{% csrf_token %}<button>🔒 {% trans "Lock now" %}</button></form>{% endif %}
+    <a href="{% url 'set_pin' %}">{% if user.pin_hash %}{% trans "Change / remove PIN" %}{% else %}{% trans "Set PIN" %}{% endif %}</a>
+    <a href="{% url 'password_change' %}">{% trans "Change password" %}</a>
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>{% trans "Logout" %}</button></form>
+  </div>
+</nav>
+{% endif %}
+{% if user.is_authenticated %}
+<aside class="hb-sidebar" aria-label="{% trans 'Main navigation' %}">
+  <div class="hb-sidebar-brand"><span class="studio-brand-mark">AH</span><div>ANAND HALL<small>Private admin workspace</small></div></div>
+  {% include "_admin_links.html" %}
+</aside>
+{% endif %}
+<main id="main-content" class="hb-main max-w-6xl mx-auto p-4 pb-24 md:pb-8">
+  {% for m in messages %}<div class="mb-3 rounded-lg px-4 py-3 text-sm {% if m.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}
+<nav class="hb-bottom-nav" aria-label="{% trans 'Mobile navigation' %}">
+  {% include "_admin_bottom.html" %}
+</nav>
+<dialog id="admin-menu" class="hb-menu-dialog" aria-labelledby="admin-menu-title">
+  <div class="hb-menu-heading"><h2 id="admin-menu-title">{% trans "Menu" %}</h2><button type="button" data-menu-close aria-label="{% trans 'Close' %}">×</button></div>
+  <p class="hb-menu-user">{{ user.get_full_name|default:user.get_username }} · {{ user.get_role_display }}</p>
+  {% include "_admin_links.html" %}
+  <div class="hb-menu-account">
+    <a href="{% url 'notifications' %}">{% trans "Notifications" %}</a>
+    <a href="{% url 'set_pin' %}">{% if user.pin_hash %}{% trans "Change / remove PIN" %}{% else %}{% trans "Set PIN" %}{% endif %}</a>
+    <a href="{% url 'password_change' %}">{% trans "Change password" %}</a>
+    {% if user.pin_hash %}<form action="{% url 'lock_now' %}" method="post">{% csrf_token %}<button>{% trans "Lock now" %}</button></form>{% endif %}
+    <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>{% trans "Logout" %}</button></form>
+  </div>
+</dialog>
+{% endif %}
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); }); }
+(function () {
+  var deferred = null, btn = document.getElementById("pwa-install");
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (btn) btn.classList.remove("hidden"); });
+  if (btn) btn.addEventListener("click", function () { if (deferred) { deferred.prompt(); deferred = null; btn.classList.add("hidden"); } });
+  window.addEventListener("appinstalled", function () { if (btn) btn.classList.add("hidden"); });
+})();
+</script>
+</body></html>

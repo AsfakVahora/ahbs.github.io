@@ -1,0 +1,41 @@
+{% load i18n hb %}<!doctype html><html lang="{{ lang }}"><head><meta charset="utf-8"><style>
+@font-face{font-family:"HB";src:url("{{ fonts.sans_r }}");font-weight:400}
+@font-face{font-family:"HB";src:url("{{ fonts.sans_b }}");font-weight:700}
+@font-face{font-family:"HBG";src:url("{{ fonts.gu_r }}");font-weight:400}
+@font-face{font-family:"HBG";src:url("{{ fonts.gu_b }}");font-weight:700}
+@font-face{font-family:"HBD";src:url("{{ fonts.hi_r }}");font-weight:400}
+@font-face{font-family:"HBD";src:url("{{ fonts.hi_b }}");font-weight:700}
+@page{size:A4;margin:12mm}
+body{font-family:"HB","HBG","HBD",sans-serif;font-size:11px;color:#111}
+h1{font-size:18px;color:#374726;margin:0}h2{font-size:13px;margin:14px 0 4px;color:#374726}
+.muted{color:#475569}
+.cards{display:flex;gap:6px;margin:10px 0}.card{flex:1;border:1px solid #e5e4d8;border-radius:6px;padding:6px 8px}.card b{display:block;font-size:14px}
+table{width:100%;border-collapse:collapse}th{background:#52633c;color:#fff;text-align:left;padding:4px 5px;font-size:10px}
+td{padding:3px 5px;border-bottom:1px solid #e2e8f0}td.n,th.n{text-align:right}
+</style></head><body>
+<h1>{{ profile.name }}</h1>
+<div class="muted">{% trans "Report" %}: {{ r.start|date:"d/m/Y" }} – {{ r.end|date:"d/m/Y" }}</div>
+<div class="cards">
+  <div class="card">{% trans "Total bookings" %}<b>{{ r.total_bookings }}</b></div>
+  <div class="card">{% trans "Total income" %}<b>{{ r.income|inr }}</b></div>
+  <div class="card">{% trans "Total expenses" %}<b>{{ r.expenses|inr }}</b></div>
+  <div class="card">{% trans "Net profit" %}<b>{% if r.net_profit is None %}—{% else %}{{ r.net_profit|inr }}{% endif %}</b></div>
+  <div class="card">{% trans "Pending balance" %}<b>{{ r.pending|inr }}</b></div>
+</div>
+<h2>{% trans "Monthly income vs expenses" %}</h2>
+<div>{{ chart|safe }}</div>
+<table><tr><th>{% trans "Month" %}</th><th class="n">{% trans "Income" %}</th><th class="n">{% trans "Expenses" %}</th></tr>
+{% for m in r.monthly %}<tr><td>{{ m.month }}</td><td class="n">{{ m.income|inr }}</td><td class="n">{{ m.expenses|inr }}</td></tr>{% endfor %}</table>
+<h2>{% trans "Hall-wise" %}</h2>
+<table><tr><th>{% trans "Hall" %}</th><th class="n">{% trans "Bookings" %}</th><th class="n">{% trans "Total rent" %}</th><th class="n">{% trans "Income" %}</th></tr>
+{% for h in r.halls %}<tr><td>{{ h.name }}</td><td class="n">{{ h.bookings }}</td><td class="n">{{ h.value|inr }}</td><td class="n">{{ h.income|inr }}</td></tr>{% endfor %}</table>
+<h2>{% trans "Event-type-wise" %}</h2>
+<table><tr><th>{% trans "Event type" %}</th><th class="n">{% trans "Bookings" %}</th><th class="n">{% trans "Total rent" %}</th></tr>
+{% for e in r.events %}<tr><td>{{ e.name }}</td><td class="n">{{ e.bookings }}</td><td class="n">{{ e.value|inr }}</td></tr>{% endfor %}</table>
+<h2>{% trans "Expenses by category" %}</h2>
+<table><tr><th>{% trans "Category" %}</th><th class="n">{% trans "Total expenses" %}</th></tr>
+{% for c in r.expense_categories %}<tr><td>{{ c.name }}</td><td class="n">{{ c.total|inr }}</td></tr>{% endfor %}</table>
+<h2>{% trans "Bookings" %}</h2>
+<table><tr><th>{% trans "Date" %}</th><th>{% trans "Hall" %}</th><th>{% trans "Customer name" %}</th><th class="n">{% trans "Total rent" %}</th><th class="n">{% trans "Paid" %}</th><th class="n">{% trans "Balance" %}</th></tr>
+{% for b in r.rows %}<tr><td>{{ b.start_date|date:"d/m/Y" }}</td><td>{{ b.hall.name }}</td><td>{{ b.customer.name }}</td><td class="n">{{ b.payable_amt|inr }}</td><td class="n">{{ b.net_paid|inr }}</td><td class="n">{{ b.balance_amt|inr }}</td></tr>{% endfor %}</table>
+</body></html>

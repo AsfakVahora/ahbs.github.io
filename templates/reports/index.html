@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load i18n hb %}
+{% block title %}{% trans "Reports" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">{% trans "Reports" %}</h1>
+<form method="get" class="bg-white rounded-xl shadow p-3 mb-4 grid grid-cols-2 md:grid-cols-6 gap-2 text-sm items-end">
+  <label>{% trans "From" %}<input type="date" name="from" value="{{ start }}" class="w-full border rounded-lg px-2 py-2"></label>
+  <label>{% trans "To" %}<input type="date" name="to" value="{{ end }}" class="w-full border rounded-lg px-2 py-2"></label>
+  <label class="col-span-2 md:col-span-1">{% trans "Hall" %}<select name="hall" class="w-full border rounded-lg px-2 py-2"><option value="">{% trans "All halls" %}</option>
+    {% for h in halls %}<option value="{{ h.id }}" {% if h.id == hall_id %}selected{% endif %}>{{ h.name }}</option>{% endfor %}</select></label>
+  <button class="bg-slate-800 text-white rounded-lg px-4 py-2">{% trans "Show report" %}</button>
+  <a href="?preset=month" class="text-center py-2 text-slate-600 underline">{% trans "This month" %}</a>
+  <a href="?preset=fy" class="text-center py-2 text-slate-600 underline">{% trans "This financial year" %}</a>
+</form>
+<div class="flex flex-wrap gap-2 mb-4 text-sm">
+  <a href="{% url 'report_pdf' %}?{{ qs }}" class="bg-rose-600 text-white rounded-lg px-4 py-2">⬇ PDF</a>
+  <a href="{% url 'report_xlsx' %}?{{ qs }}" class="bg-emerald-600 text-white rounded-lg px-4 py-2">⬇ Excel</a>
+  <a href="{% url 'report_csv' %}?{{ qs }}" class="bg-slate-600 text-white rounded-lg px-4 py-2">⬇ CSV</a>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Total bookings" %}</div><div class="text-3xl font-semibold text-teal-700">{{ r.total_bookings }}</div></div>
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Total income" %}</div><div class="text-xl font-semibold text-emerald-700">{{ r.income|inr }}</div></div>
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Total expenses" %}</div><div class="text-xl font-semibold text-amber-700">{{ r.expenses|inr }}</div></div>
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Net profit" %}</div>
+    <div class="text-xl font-semibold {% if r.net_profit is not None and r.net_profit < 0 %}text-rose-700{% else %}text-emerald-700{% endif %}">{% if r.net_profit is None %}—{% else %}{{ r.net_profit|inr }}{% endif %}</div></div>
+  <div class="bg-white rounded-xl shadow p-4"><div class="text-slate-500 text-sm">{% trans "Pending balance" %}</div><div class="text-xl font-semibold text-rose-700">{{ r.pending|inr }}</div></div>
+</div>
+{% if hall_id %}<p class="text-xs text-slate-500 -mt-3 mb-4">{% trans "Expenses are not linked to a hall, so net profit is shown only for all halls." %}</p>{% endif %}
+
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-xl shadow p-4 md:col-span-2"><h2 class="font-semibold mb-2">{% trans "Monthly income vs expenses" %}</h2><div style="height:260px"><canvas id="c1"></canvas></div></div>
+  <div class="bg-white rounded-xl shadow p-4"><h2 class="font-semibold mb-2">{% trans "Expenses by category" %}</h2><div style="height:260px"><canvas id="c2"></canvas></div></div>
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-xl shadow overflow-x-auto"><h2 class="font-semibold p-4 pb-2">{% trans "Hall-wise" %}</h2>
+    <table class="w-full text-sm"><tr class="text-slate-500 text-left"><th class="px-4 py-1">{% trans "Hall" %}</th><th>{% trans "Bookings" %}</th><th>{% trans "Total rent" %}</th><th class="pr-4">{% trans "Income" %}</th></tr>
+      {% for h in r.halls %}<tr class="border-t"><td class="px-4 py-2">{{ h.name }}</td><td>{{ h.bookings }}</td><td>{{ h.value|inr }}</td><td class="pr-4">{{ h.income|inr }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="p-4 text-slate-500">{% trans "No data" %}</td></tr>{% endfor %}</table></div>
+  <div class="bg-white rounded-xl shadow overflow-x-auto"><h2 class="font-semibold p-4 pb-2">{% trans "Event-type-wise" %}</h2>
+    <table class="w-full text-sm"><tr class="text-slate-500 text-left"><th class="px-4 py-1">{% trans "Event type" %}</th><th>{% trans "Bookings" %}</th><th class="pr-4">{% trans "Total rent" %}</th></tr>
+      {% for e in r.events %}<tr class="border-t"><td class="px-4 py-2">{{ e.name }}</td><td>{{ e.bookings }}</td><td class="pr-4">{{ e.value|inr }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="p-4 text-slate-500">{% trans "No data" %}</td></tr>{% endfor %}</table></div>
+</div>
+{{ chart_json|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === "undefined") return;
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  new Chart(document.getElementById("c1"), {type: "bar", data: {labels: d.months, datasets: [
+    {label: "{% trans 'Income' %}", data: d.income, backgroundColor: "#52633c"},
+    {label: "{% trans 'Expenses' %}", data: d.expenses, backgroundColor: "#a17d20"}]}, options: {maintainAspectRatio: false}});
+  new Chart(document.getElementById("c2"), {type: "doughnut", data: {labels: d.cat_labels, datasets: [{data: d.cat_values,
+    backgroundColor: ["#52633c", "#a17d20", "#70845a", "#ef4444", "#10b981", "#8b5cf6", "#64748b", "#ec4899"]}]}, options: {maintainAspectRatio: false}});
+})();
+</script>
+{% endblock %}

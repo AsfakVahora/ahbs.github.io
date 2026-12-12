@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="max-w-sm mx-auto mt-16 bg-white rounded-2xl shadow p-6 text-center">
+  <h1 class="text-xl font-semibold mb-4">🔒 {% trans "Enter PIN" %}</h1>
+  <form method="post">{% csrf_token %}
+    <input name="pin" type="password" inputmode="numeric" maxlength="4" autofocus required class="w-full border rounded-lg px-3 py-3 text-center text-2xl tracking-widest mb-4">
+    <button class="w-full bg-teal-600 text-white rounded-lg py-3 font-semibold">{% trans "Unlock" %}</button></form>
+</div>
+{% endblock %}
