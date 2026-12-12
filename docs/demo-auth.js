@@ -1,6 +1,6 @@
 /* Public sample-data demonstration only. This is not server authentication. */
 (() => {
- const base='/ahbs.github.io/docs/';
+ const base='/ahbs.github.io/';
  const login=base+'login.html';
  const current=location.pathname;
  const isLogin=current===login;

@@ -31,11 +31,11 @@
   }
   // Use the server-generated URLs, including any language or mount prefix.
   const links = [...document.querySelectorAll('[data-nav-section]')];
-  const path = location.pathname.replace(/\/$/, '') || '/ahbs.github.io/docs/';
-  const paths = [...new Set(links.map(a => new URL(a.href).pathname.replace(/\/$/, '') || '/ahbs.github.io/docs/'))];
-  const selected = paths.filter(p => p === path || (p !== '/ahbs.github.io/docs/' && path.startsWith(p + '/ahbs.github.io/docs/'))).sort((a,b) => b.length-a.length)[0];
+  const path = location.pathname.replace(/\/$/, '') || '/ahbs.github.io/';
+  const paths = [...new Set(links.map(a => new URL(a.href).pathname.replace(/\/$/, '') || '/ahbs.github.io/'))];
+  const selected = paths.filter(p => p === path || (p !== '/ahbs.github.io/' && path.startsWith(p + '/ahbs.github.io/'))).sort((a,b) => b.length-a.length)[0];
   links.forEach(a => {
-    const target = new URL(a.href).pathname.replace(/\/$/, '') || '/ahbs.github.io/docs/';
+    const target = new URL(a.href).pathname.replace(/\/$/, '') || '/ahbs.github.io/';
     if (target === selected) a.setAttribute('aria-current', 'page');
   });
   if (selected && !document.querySelector('.hb-bottom-nav a[aria-current="page"]')) {

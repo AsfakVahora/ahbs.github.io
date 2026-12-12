@@ -5,7 +5,7 @@ Complete **admin-only Django booking system** with a GitHub Pages design preview
 - Preview: https://asfakvahora.github.io/ahbs.github.io/
 - Mobile preview: https://asfakvahora.github.io/ahbs.github.io/mobile.html
 - Django application: repository root (`manage.py`, `apps/`, `templates/`, `static/`).
-- GitHub Pages publishing source: `main` branch, repository root. The entry page opens the self-contained `/docs/` preview.
+- GitHub Pages publishing source: `main` branch, `/docs` folder (confirmed in the Pages build logs).
 
 ## Hosting boundary
 GitHub Pages serves static HTML/CSS/JavaScript. The Pages site contains fictitious
