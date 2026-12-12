@@ -58,7 +58,7 @@ function calendar(element) {
         (!this.hall || String(booking.hall_id) === this.hall));
     },
     eventStyle(booking) {
-      const colour = /^#[\da-f]{6}$/i.test(booking.colour) ? booking.colour : '#7454c9';
+      const colour = /^#[\da-f]{6}$/i.test(booking.colour) ? booking.colour : 'var(--hb-olive)';
       return '--event-colour:' + colour;
     },
     timeline(key) {
