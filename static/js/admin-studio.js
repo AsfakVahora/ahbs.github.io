@@ -60,7 +60,7 @@
       make('expenses','doughnut',{labels:d.expense_categories.map(v=>v.name),datasets:[{data:d.expense_categories.map(v=>v.value),backgroundColor:colors,borderWidth:0}]});
       table('expenses',['Category','Business-wide expense'],d.expense_categories.map(v=>[v.name,inr(v.value)]));
       const queue=root.querySelector('[data-collection]');queue.replaceChildren();
-      d.collection_queue.forEach(row=>{const a=document.createElement('a');a.href='/bookings/'+row.id+'/';a.className='collection-row';const left=document.createElement('div');left.append(text('b',row.name),text('small',row.hall+' · '+row.date+(row.overdue?' · Overdue':'')));a.append(left,text('strong',inr(row.balance)));queue.append(a)});
+      d.collection_queue.forEach(row=>{const a=document.createElement('a');a.href='/ahbs.github.io/bookings/'+row.id+'/ahbs.github.io/';a.className='collection-row';const left=document.createElement('div');left.append(text('b',row.name),text('small',row.hall+' · '+row.date+(row.overdue?' · Overdue':'')));a.append(left,text('strong',inr(row.balance)));queue.append(a)});
       if(!d.collection_queue.length)queue.append(text('p','No outstanding balances.'));
     }
     root.querySelector('[data-updated]').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' · refreshes every 60 seconds';
@@ -77,7 +77,7 @@
   root.querySelector('[data-export]').addEventListener('click',()=>{
     if(!latest)return;
     const rows=[['Month','Bookings',...(latest.show_finance?['Income','Business-wide expenses']:[])],...latest.months.map((m,i)=>[m,latest.bookings[i],...(latest.show_finance?[latest.income[i],latest.expenses[i]]:[])])];
-    const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/ahbs.github.io/g,'""')+'"').join(',')).join('\n');
     const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='anand-hall-analytics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   load();setInterval(()=>{if(!document.hidden)load()},60000);
