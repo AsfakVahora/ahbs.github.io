@@ -8,7 +8,7 @@ from django.core import mail
 from django.core.exceptions import ValidationError
 from rest_framework.test import APIClient
 from apps.accounts.models import User
-from apps.bookings.models import Booking, BookingLog, Customer
+from apps.bookings.models import BlockedDate, Booking, BookingLog, Customer
 from apps.core.models import BusinessProfile
 from apps.core.services import dashboard_stats
 from apps.expenses.models import Expense, ExpenseCategory
@@ -196,14 +196,107 @@ def test_booking_page_whatsapp_language_chooser(client, paid):
 
 
 # ---------- calendar: any month / year ----------
-def test_calendar_any_year_api_and_page(client, hall):
+def test_calendar_any_year_api_and_page(client, hall, settings):
     client.force_login(user("owner"))
     c = Customer.objects.create(name="Old", mobile="9876500000")
     Booking.objects.create(customer=c, hall=hall, start_date=dt.date(2023, 5, 14), end_date=dt.date(2023, 5, 14), total_rent=1000)
     assert [b["title"] for b in client.get("/api/v1/calendar/?month=2023-05").json()["bookings"]] == ["Old"]
     assert client.get("/api/v1/calendar/?month=2023-06").json()["bookings"] == []
     html = client.get("/calendar/?month=2023-05").content.decode()
-    assert 'x-model.number="y"' in html and 'x-model.number="m"' in html and "goToday()" in html and "URLSearchParams" in html
+    js = (settings.BASE_DIR / "static" / "js" / "booking-calendar.js").read_text(encoding="utf-8")
+    assert 'x-model.number="y"' in html and 'x-model.number="m"' in html and "goToday()" in html
+    assert "booking-calendar.js" in html and "URLSearchParams" in js
+
+
+def test_calendar_statuses_blocked_dates_and_filters(client, hall):
+    owner = user("owner")
+    client.force_login(owner)
+    hall2 = Hall.objects.create(name="Mini Lawn", colour="#a17d20")
+    c = Customer.objects.create(name="Priya", mobile="9876500001")
+
+    confirmed = Booking.objects.create(
+        customer=c, hall=hall, start_date=dt.date(2026, 7, 10), end_date=dt.date(2026, 7, 10),
+        slot="morning", status=Booking.Status.CONFIRMED, total_rent=50000,
+    )
+    pending = Booking.objects.create(
+        customer=c, hall=hall, start_date=dt.date(2026, 7, 11), end_date=dt.date(2026, 7, 11),
+        slot="evening", status=Booking.Status.PENDING, total_rent=50000,
+    )
+    rejected = Booking.objects.create(
+        customer=c, hall=hall2, start_date=dt.date(2026, 7, 12), end_date=dt.date(2026, 7, 12),
+        slot="full", status=Booking.Status.REJECTED, total_rent=30000,
+    )
+    BlockedDate.objects.create(
+        hall=hall, start_date=dt.date(2026, 7, 15), end_date=dt.date(2026, 7, 15),
+        slot="full", reason="Maintenance", created_by=owner,
+    )
+
+    # Default excludes rejected, includes active bookings and blocked dates
+    default_data = client.get("/api/v1/calendar/?month=2026-07").json()
+    assert {b["id"] for b in default_data["bookings"]} == {confirmed.id, pending.id}
+    assert len(default_data["blocked_dates"]) == 1 and default_data["blocked_dates"][0]["status"] == "blocked"
+
+    # include_rejected=1 includes rejected booking as non-blocking history
+    full_data = client.get("/api/v1/calendar/?month=2026-07&include_rejected=1").json()
+    by_id = {b["id"]: b for b in full_data["bookings"]}
+    assert set(by_id) == {confirmed.id, pending.id, rejected.id}
+    assert by_id[confirmed.id]["is_blocking"] is True
+    assert by_id[pending.id]["is_blocking"] is True
+    assert by_id[rejected.id]["is_blocking"] is False
+
+    # Combined hall + status filtering
+    assert [b["id"] for b in client.get(f"/api/v1/calendar/?month=2026-07&hall={hall2.id}&include_rejected=1").json()["bookings"]] == [rejected.id]
+    assert [b["id"] for b in client.get(f"/api/v1/calendar/?month=2026-07&hall={hall.id}&status=pending").json()["bookings"]] == [pending.id]
+    assert [b["id"] for b in client.get("/api/v1/calendar/?month=2026-07&status=approved").json()["bookings"]] == [confirmed.id]
+    assert [b["id"] for b in client.get("/api/v1/calendar/?month=2026-07&status=rejected").json()["bookings"]] == [rejected.id]
+    blocked_only = client.get(f"/api/v1/calendar/?month=2026-07&hall={hall.id}&status=blocked").json()
+    assert blocked_only["bookings"] == [] and len(blocked_only["blocked_dates"]) == 1
+
+    # Rejected bookings do NOT block new bookings; BlockedDates DO block new bookings
+    replacement = Booking.objects.create(
+        customer=c, hall=hall2, start_date=dt.date(2026, 7, 12), end_date=dt.date(2026, 7, 12),
+        slot="full", status=Booking.Status.CONFIRMED, total_rent=30000,
+    )
+    assert replacement.pk is not None
+    with pytest.raises(ValidationError):
+        Booking.objects.create(
+            customer=c, hall=hall, start_date=dt.date(2026, 7, 15), end_date=dt.date(2026, 7, 15),
+            slot="morning", status=Booking.Status.CONFIRMED, total_rent=20000,
+        )
+
+
+def test_calendar_api_omits_sensitive_customer_info(client, hall):
+    client.force_login(user("owner"))
+    c = Customer.objects.create(name="Secret Guest", mobile="9898989898", email="secret@example.com", address="123 Private Street")
+    Booking.objects.create(
+        customer=c, hall=hall, start_date=dt.date(2026, 8, 5), end_date=dt.date(2026, 8, 5),
+        slot="full", total_rent=123456, discount=5000, submitted_email="sub@example.com",
+        notes="Internal staff note", additional_requirements="Private VIP security",
+    )
+    resp = client.get("/api/v1/calendar/?month=2026-08&include_rejected=1")
+    raw = resp.content.decode()
+    for sensitive in ("9898989898", "secret@example.com", "sub@example.com", "123 Private Street", "123456", "Internal staff note", "Private VIP security"):
+        assert sensitive not in raw
+    item = resp.json()["bookings"][0]
+    assert not ({"mobile", "email", "submitted_email", "address", "total_rent", "discount", "notes", "additional_requirements"} & set(item))
+
+
+def test_calendar_page_renders_views_filters_and_legend(client, hall):
+    client.force_login(user("owner"))
+    html = client.get("/calendar/").content.decode()
+    for expected in (
+        'setView(\'month\')',
+        'setView(\'week\')',
+        'setView(\'day\')',
+        'x-model="hall"',
+        'x-model="statusFilter"',
+        'bc-status-approved',
+        'bc-status-pending',
+        'bc-status-rejected',
+        'bc-status-blocked',
+        'data-calendar-url="/api/v1/calendar/"',
+    ):
+        assert expected in html, expected
 
 
 # ---------- yearly profit on dashboard ----------

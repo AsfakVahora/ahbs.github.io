@@ -15,16 +15,26 @@
 
   <div class="bc-toolbar">
     <div class="bc-controls">
-      <button type="button" @click="go(-1)" aria-label="{% trans "Previous period" %}">‹</button>
-      <button type="button" @click="choose(today)">{% trans "Today" %}</button>
-      <button type="button" @click="go(1)" aria-label="{% trans "Next period" %}">›</button>
+      <button type="button" @click="go(-1)" aria-label="{% trans "Previous month" %}">‹</button>
+      <select x-model.number="m" @change="jump()" aria-label="{% trans "Month" %}">
+        <template x-for="(name, idx) in monthNames" :key="idx">
+          <option :value="idx" x-text="name" :selected="idx === m"></option>
+        </template>
+      </select>
+      <select x-model.number="y" @change="jump()" aria-label="{% trans "Year" %}">
+        <template x-for="yr in years" :key="yr">
+          <option :value="yr" x-text="yr" :selected="yr === y"></option>
+        </template>
+      </select>
+      <button type="button" @click="goToday()">{% trans "Today" %}</button>
+      <button type="button" @click="go(1)" aria-label="{% trans "Next month" %}">›</button>
     </div>
     <div class="bc-controls bc-views" role="group" aria-label="{% trans "Calendar view" %}">
       <button type="button" @click="setView('month')" :aria-pressed="view === 'month'">{% trans "Month" %}</button>
       <button type="button" @click="setView('week')" :aria-pressed="view === 'week'">{% trans "Week" %}</button>
       <button type="button" @click="setView('day')" :aria-pressed="view === 'day'">{% trans "Day" %}</button>
     </div>
-    <div class="bc-controls">
+    <div class="bc-controls bc-filters">
       <input type="date" :value="date" @change="choose($event.target.value)" aria-label="{% trans "Go to date" %}">
       <select x-model="hall" aria-label="{% trans "Filter by hall" %}">
         <option value="">{% trans "All halls" %}</option>
@@ -32,7 +42,22 @@
           <option :value="String(option.id)" x-text="option.name"></option>
         </template>
       </select>
+      <select x-model="statusFilter" aria-label="{% trans "Filter by status" %}">
+        <option value="">{% trans "All statuses" %}</option>
+        <option value="approved">{% trans "Approved" %}</option>
+        <option value="pending">{% trans "Pending" %}</option>
+        <option value="rejected">{% trans "Rejected" %}</option>
+        <option value="blocked">{% trans "Blocked" %}</option>
+      </select>
     </div>
+  </div>
+
+  <div class="bc-legend" aria-label="{% trans "Calendar status legend" %}">
+    <span class="bc-legend-item"><i class="bc-dot bc-status-approved"></i> {% trans "Approved" %}</span>
+    <span class="bc-legend-item"><i class="bc-dot bc-status-pending"></i> {% trans "Pending" %}</span>
+    <span class="bc-legend-item"><i class="bc-dot bc-status-rejected"></i> {% trans "Rejected (non-blocking)" %}</span>
+    <span class="bc-legend-item"><i class="bc-dot bc-status-blocked"></i> {% trans "Blocked" %}</span>
+    <span class="bc-legend-item"><i class="bc-dot bc-status-selected"></i> {% trans "Selected date" %}</span>
   </div>
 
   <p class="bc-message" role="status" x-show="loading">{% trans "Loading bookings…" %}</p>
@@ -50,11 +75,11 @@
           <div class="bc-cell" :class="{'bc-outside': !cell.current}">
             <span x-show="!cell.current" x-text="cell.number" aria-hidden="true"></span>
             <button type="button" x-show="cell.current" @click="choose(cell.key)"
-                    :aria-label="{% trans "label(cell.key) + ' · ' + cell.items.length" %}"
+                    :aria-label="label(cell.key) + ' · ' + cell.items.length"
                     :aria-current="cell.key === today ? 'date' : null" :aria-pressed="date === cell.key">
               <span class="bc-number" x-text="cell.number"></span>
-              <template x-for="booking in (loading ? [] : cell.items.slice(0, 2))" :key="booking.id">
-                <span class="bc-chip" :style="eventStyle(booking)" x-text="booking.title"></span>
+              <template x-for="item in (loading ? [] : cell.items.slice(0, 2))" :key="item.keyId">
+                <span class="bc-chip" :class="statusClass(item)" :style="eventStyle(item)" x-text="chipLabel(item)"></span>
               </template>
               <small x-show="!loading && cell.items.length > 2" x-text="'+' + (cell.items.length - 2)"></small>
             </button>
@@ -78,11 +103,11 @@
               <button class="bc-day-heading" type="button" @click="openDay(day)"
                       :aria-current="day === today ? 'date' : null" x-text="shortLabel(day)"></button>
               <div class="bc-events">
-                <template x-for="booking in (loading ? [] : timeline(day))" :key="booking.id">
-                  <a class="bc-event" :href="bookingUrl(booking)" :style="booking.style">
-                    <strong x-text="booking.title"></strong>
-                    <span x-text="booking.hall"></span>
-                    <span x-text="booking.slot_label"></span>
+                <template x-for="item in (loading ? [] : timeline(day))" :key="item.keyId">
+                  <a class="bc-event" :class="statusClass(item)" :href="item.kind === 'blocked' ? null : bookingUrl(item)" :style="item.style">
+                    <strong x-text="item.kind === 'blocked' ? (item.status_label + ': ' + item.hall) : (item.booking_code || item.title)"></strong>
+                    <span x-text="item.kind === 'blocked' ? (item.reason || item.slot_label) : item.hall"></span>
+                    <span x-text="item.slot_label + ' · ' + item.status_label"></span>
                   </a>
                 </template>
               </div>
@@ -96,15 +121,33 @@
   <div class="bc-panel bc-agenda" x-show="view !== 'week' && !loading && !failed">
     <div class="bc-agenda-header">
       <h2 x-text="label(date)"></h2>
-      <button type="button" @click="openDay(date)" x-show="view === 'month'">{% trans "View hourly schedule →" %}</button>
+      <div class="bc-controls">
+        <button type="button" @click="openDay(date)" x-show="view === 'month'">{% trans "View hourly schedule →" %}</button>
+        <a class="bc-new" :href="newUrl">{% trans "+ New booking" %}</a>
+      </div>
     </div>
-    <template x-for="booking in selectedBookings" :key="booking.id">
-      <a class="bc-agenda-item" :href="bookingUrl(booking)" :style="eventStyle(booking)">
-        <strong x-text="booking.title"></strong>
-        <span x-text="[booking.hall, booking.slot_label, booking.event_type].filter(Boolean).join(' · ')"></span>
+
+    <template x-for="blk in selectedBlocked" :key="blk.keyId">
+      <div class="bc-agenda-item bc-status-blocked" :style="eventStyle(blk)">
+        <div class="bc-agenda-main">
+          <strong x-text="blk.hall"></strong>
+          <span x-text="[blk.slot_label, blk.reason].filter(Boolean).join(' · ')"></span>
+        </div>
+        <span class="bc-badge bc-status-blocked" x-text="blk.status_label"></span>
+      </div>
+    </template>
+
+    <template x-for="booking in selectedBookings" :key="booking.keyId">
+      <a class="bc-agenda-item" :class="statusClass(booking)" :href="bookingUrl(booking)" :style="eventStyle(booking)">
+        <div class="bc-agenda-main">
+          <strong x-text="[booking.booking_code, booking.title].filter(Boolean).join(' · ')"></strong>
+          <span x-text="[booking.hall, booking.slot_label, booking.event_type].filter(Boolean).join(' · ')"></span>
+        </div>
+        <span class="bc-badge" :class="statusClass(booking)" x-text="booking.status_label"></span>
       </a>
     </template>
-    <p x-show="!selectedBookings.length">{% trans "No bookings" %}</p>
+
+    <p x-show="!selectedBookings.length && !selectedBlocked.length">{% trans "No bookings or blocked dates" %}</p>
   </div>
 </section>
 {% endblock %}

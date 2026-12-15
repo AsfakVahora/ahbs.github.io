@@ -1,0 +1,47 @@
+{% extends "customer_base.html" %}{% load i18n hb %}
+{% block title %}{% trans "Request Hall Booking" %} · AHBS{% endblock %}
+{% block content %}
+<section class="cp-wrap max-w-3xl">
+  <header class="cp-hero">
+    <div>
+      <span class="studio-eyebrow">{% trans "CUSTOMER BOOKING REQUEST" %}</span>
+      <h1>{% trans "Book This Hall" %}</h1>
+      <p>{% trans "Review your selected hall, event date, and time window below. All requests require admin approval before confirmation." %}</p>
+    </div>
+    <a href="{% url 'public_availability' %}" class="studio-btn secondary">{% trans "Change Availability Search" %}</a>
+  </header>
+
+  {% if availability_preview %}
+    <div class="cp-status-card cp-status-{{ availability_preview.status }}" role="status">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="cp-badge cp-badge-{{ availability_preview.status }}">{{ availability_preview.status_label }}</span>
+        <span class="text-sm font-semibold">{{ availability_preview.hall.name }} · {{ availability_preview.event_date|date:"d/m/Y" }} · {{ availability_preview.slot_label }}</span>
+      </div>
+      <p class="text-sm">{{ availability_preview.message }}</p>
+    </div>
+  {% endif %}
+
+  <div class="cp-card">
+    <form method="post" class="grid md:grid-cols-2 gap-4" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="md:col-span-2 cp-error-box" role="alert">
+          {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="{% if field.name == 'additional_requirements' %}md:col-span-2{% endif %} cp-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}<p class="text-red-600 text-xs mt-1">{{ err }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="md:col-span-2 flex flex-wrap gap-3 items-center pt-2">
+        <button type="submit" class="studio-btn">{% trans "Submit Booking Request" %}</button>
+        <a href="{% url 'public_availability' %}" class="studio-btn secondary">{% trans "Back to Search" %}</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

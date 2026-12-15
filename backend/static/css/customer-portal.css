@@ -1,0 +1,202 @@
+.cp-wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+  color: var(--hb-ink);
+}
+.cp-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border-radius: 1.35rem;
+  background: var(--studio-lime, #e6edb4);
+  border: 1px solid #d8dfb1;
+  color: #252a24;
+  margin-bottom: 1.5rem;
+}
+body.studio-dark .cp-hero {
+  border-color: #455438;
+  color: var(--hb-ink);
+}
+.cp-hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.cp-hero p {
+  margin: 0.5rem 0 0;
+  color: #52633c;
+  font-size: 0.95rem;
+  max-width: 42rem;
+}
+body.studio-dark .cp-hero p {
+  color: var(--hb-muted);
+}
+.cp-card {
+  background: var(--hb-card);
+  border: 1px solid var(--hb-line);
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  box-shadow: var(--hb-shadow);
+  margin-bottom: 1.25rem;
+}
+.cp-search-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+@media (max-width: 900px) {
+  .cp-search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .cp-search-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.cp-field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+  color: var(--hb-ink);
+}
+.cp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+.cp-preset-btn {
+  border: 1px solid var(--hb-line);
+  background: var(--hb-soft);
+  color: var(--hb-ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-preset-btn:hover,
+.cp-preset-btn[aria-pressed="true"] {
+  background: var(--hb-green);
+  border-color: var(--hb-olive);
+  color: var(--hb-olive);
+}
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.15rem;
+}
+.cp-status-card {
+  border-radius: 1.15rem;
+  padding: 1.25rem;
+  border: 1px solid var(--hb-line);
+  margin-bottom: 1.25rem;
+}
+.cp-status-available {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #064e3b;
+}
+.cp-status-not_available {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #7f1d1d;
+}
+.cp-status-blocked {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+body.studio-dark .cp-status-available {
+  background: #14362a;
+  border-color: #24634c;
+  color: #d1fae5;
+}
+body.studio-dark .cp-status-not_available {
+  background: #3d1d22;
+  border-color: #7f2f38;
+  color: #fee2e2;
+}
+body.studio-dark .cp-status-blocked {
+  background: #27303d;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+.cp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.cp-badge-available { background: #059669; color: #fff; }
+.cp-badge-not_available { background: #dc2626; color: #fff; }
+.cp-badge-blocked { background: #475569; color: #fff; }
+.cp-badge-pending { background: #d97706; color: #fff; }
+.cp-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+@media (max-width: 860px) {
+  .cp-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+.cp-restriction-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+.cp-restriction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  background: var(--hb-soft);
+  border: 1px solid var(--hb-line);
+  font-size: 0.88rem;
+}
+.cp-facility-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.cp-facility-chip {
+  background: var(--hb-soft);
+  border: 1px solid var(--hb-line);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  color: var(--hb-muted);
+}
+.cp-error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 0.9rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+body.studio-dark .cp-error-box {
+  background: #3d1d22;
+  border-color: #7f2f38;
+  color: #fecaca;
+}

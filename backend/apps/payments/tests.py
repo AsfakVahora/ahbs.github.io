@@ -90,6 +90,40 @@ def test_receipt_pdf_api(setup):
     assert r.status_code == 200 and r.content[:4] == b"%PDF"
 
 
+def test_receipt_whatsapp_pdf_button_fallback_and_translations(client, setup):
+    from django.utils.html import escapejs
+
+    _, p1, _ = setup
+    client.force_login(user("staff"))
+
+    expected_labels = {
+        "en": ("WhatsApp (PDF Receipt)", "attach the downloaded PDF file manually"),
+        "hi": ("WhatsApp (PDF रसीद)", "WhatsApp चैट में डाउनलोड की गई PDF"),
+        "gu": ("WhatsApp (PDF રસીદ)", "WhatsApp ચેટમાં ડાઉનલોડ કરેલી PDF"),
+    }
+    for lang, (btn_label, notice_part) in expected_labels.items():
+        html = client.get(f"/payments/{p1.pk}/receipt/?lang={lang}").content.decode()
+        assert 'id="wa-pdf"' in html
+        assert btn_label in html
+        assert notice_part in html
+        assert f"/payments/{p1.pk}/receipt.pdf?lang={lang}" in html
+        assert p1.receipt_no in html
+        assert f'var pdfName = "{escapejs(p1.receipt_no)}.pdf";' in html
+        assert '"application/pdf"' in html
+        assert "navigator.canShare" in html and "navigator.share" in html
+        assert "a.download = filename" in html and "window.open(waUrl" in html
+        # Existing WhatsApp text and receipt image buttons remain intact
+        assert 'id="wa-image"' in html
+        assert "https://wa.me/919876543210?text=" in html
+
+    # Verify PDF endpoint returns actual PDF bytes with expected filename
+    pdf_resp = client.get(f"/payments/{p1.pk}/receipt.pdf?lang=gu")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp["Content-Type"] == "application/pdf"
+    assert f'filename="{p1.receipt_no}.pdf"' in pdf_resp["Content-Disposition"]
+    assert pdf_resp.content[:4] == b"%PDF"
+
+
 # ---------- WhatsApp ----------
 def msg(url): return unquote(parse_qs(urlparse(url).query)["text"][0])
 
@@ -163,6 +197,58 @@ def test_expenses_forbidden_for_staff(client):
     assert client.post("/expenses/new/", exp_data()).status_code == 403
     api = APIClient(); api.force_authenticate(staff)
     assert api.get("/api/v1/expenses/").status_code == 403
+
+
+def test_expense_receipt_upload_image_and_pdf_and_display(client, settings, tmp_path):
+    import io as pyio
+    from PIL import Image
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    settings.MEDIA_ROOT = tmp_path
+    owner = user("owner")
+    client.force_login(owner)
+
+    # 1. Valid JPEG image upload
+    img_buf = pyio.BytesIO()
+    Image.new("RGB", (20, 20), "teal").save(img_buf, format="JPEG")
+    jpg_file = SimpleUploadedFile("receipt.jpg", img_buf.getvalue(), content_type="image/jpeg")
+    r_img = client.post("/expenses/new/", exp_data(note="Diesel bill", bill=jpg_file))
+    assert r_img.status_code == 302
+    exp_img = Expense.objects.get(note="Diesel bill")
+    assert exp_img.bill.name.startswith("bills/")
+    assert exp_img.bill.url in client.get("/expenses/").content.decode()
+    assert exp_img.bill.url in client.get(f"/expenses/{exp_img.pk}/edit/").content.decode()
+    media_img = client.get(exp_img.bill.url)
+    assert media_img.status_code == 200
+    media_img.close()
+
+    # 2. Valid PDF receipt upload
+    pdf_bytes = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+    pdf_file = SimpleUploadedFile("vendor_receipt.pdf", pdf_bytes, content_type="application/pdf")
+    r_pdf = client.post("/expenses/new/", exp_data(note="Vendor PDF", bill=pdf_file))
+    assert r_pdf.status_code == 302
+    exp_pdf = Expense.objects.get(note="Vendor PDF")
+    assert exp_pdf.bill.name.endswith(".pdf")
+    assert exp_pdf.bill.url in client.get("/expenses/").content.decode()
+    media_pdf = client.get(exp_pdf.bill.url)
+    assert media_pdf.status_code == 200 and "pdf" in media_pdf["Content-Type"].lower()
+    media_pdf.close()
+
+    # 3. Editing without re-uploading preserves existing receipt
+    r_edit = client.post(f"/expenses/{exp_pdf.pk}/edit/", exp_data(note="Vendor PDF updated"))
+    assert r_edit.status_code == 302
+    exp_pdf.refresh_from_db()
+    assert exp_pdf.bill.name.endswith(".pdf")
+
+    # 4. Invalid / spoofed files are rejected cleanly
+    bad_pdf = SimpleUploadedFile("fake.pdf", b"not actually a pdf", content_type="application/pdf")
+    r_bad = client.post("/expenses/new/", exp_data(note="Spoofed", bill=bad_pdf))
+    assert r_bad.status_code == 200 and not Expense.objects.filter(note="Spoofed").exists()
+    assert "Upload a valid JPG, PNG, WebP, or PDF receipt." in r_bad.content.decode()
+
+    bad_ext = SimpleUploadedFile("script.txt", b"hello", content_type="text/plain")
+    r_ext = client.post("/expenses/new/", exp_data(note="BadExt", bill=bad_ext))
+    assert r_ext.status_code == 200 and not Expense.objects.filter(note="BadExt").exists()
 
 def test_expense_api_and_dashboard_net_profit(setup):
     c = APIClient(); c.force_authenticate(user("owner"))

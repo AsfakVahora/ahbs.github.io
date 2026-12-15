@@ -4,6 +4,47 @@
 <div class="studio-page-heading"><div><span class="studio-eyebrow">AHBS / ADMIN OVERVIEW</span><h1>{% blocktrans with name=user.first_name|default:user.username %}Welcome, {{ name }}{% endblocktrans %}<span class="studio-heading-dot">.</span></h1><p>One workspace for your venue, team and next big event.</p></div><div class="studio-filter-row"><a href="{% url 'calendar' %}" class="studio-btn secondary">Open calendar</a><a href="{% url 'booking_new' %}" class="studio-btn">+ {% trans 'New booking' %}</a></div></div>
 <div class="studio-hero"><div><span class="studio-eyebrow">TODAY AT YOUR VENUE</span><h2>{{ todays|length }} event{{ todays|length|pluralize }} today.<br>Every detail, in your hands.</h2><p>{{ upcoming|length }} upcoming event{{ upcoming|length|pluralize }} over the next seven days.</p><div class="studio-filter-row"><a class="studio-btn" href="{% url 'booking_list' %}">Manage bookings</a><a class="studio-btn secondary" href="{% url 'notifications' %}">View reminders</a></div></div><div class="studio-hero-panel"><span class="studio-orbit" aria-hidden="true">AH</span><span class="studio-pill">Admin access only</span><p>{{ today|date:'l, d F Y' }}</p></div></div>
 {% if month_income is not None %}<div class="studio-metrics finance-summary"><div class="studio-metric"><span>{% trans "This month's income" %}</span><strong>{{ month_income|inr }}</strong><small>Net payments received</small></div><div class="studio-metric"><span>{% trans "This month's expenses" %}</span><strong>{{ month_expenses|inr }}</strong><small>Recorded business spend</small></div><div class="studio-metric"><span>{% trans "Net profit (this month)" %}</span><strong>{{ net_profit|inr }}</strong><small>Income minus expenses</small></div><div class="studio-metric"><span>{% trans 'Pending balance' %}</span><strong>{{ pending_total|inr }}</strong><small>All active bookings</small></div></div>{% endif %}
+<article class="studio-card" id="pending-booking-requests">
+  <div class="studio-card-heading">
+    <div>
+      <span class="studio-eyebrow">{% trans "CUSTOMER PORTAL QUEUE" %}</span>
+      <h3>{% trans "Pending Booking Requests" %}</h3>
+    </div>
+    <div class="studio-filter-row">
+      <span class="studio-pill {% if pending_request_count %}danger{% else %}olive{% endif %}">{{ pending_request_count }} {% trans "Pending" %}</span>
+      <a class="studio-text-link" href="{% url 'notifications' %}">{% trans "All Notifications" %} →</a>
+    </div>
+  </div>
+  {% for b in pending_requests %}
+    <a href="{% url 'booking_detail' b.pk %}" class="collection-row" style="flex-wrap:wrap;align-items:flex-start">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong>{{ b.customer.name }}</strong>
+          <span class="studio-pill">{{ b.booking_code }}</span>
+          <span class="studio-pill danger">{{ b.get_status_display }}</span>
+        </div>
+        <small>
+          📞 {{ b.customer.mobile }}{% if b.submitted_email or b.customer.email %} · ✉️ {{ b.submitted_email|default:b.customer.email }}{% endif %}
+          · 🏛️ {{ b.hall.name }}
+          · 📅 {{ b.start_date|date:'d/m/Y' }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:'d/m/Y' }}{% endif %}
+          · 🕒 {{ b.time_display }}
+        </small>
+        <small>
+          🎉 {{ b.get_event_type_display }}
+          · 👥 {{ b.guests }} {% trans "Guests" %}
+          {% if month_income is not None and b.total_rent %}· 💰 {{ b.total_rent|inr }}{% endif %}
+          · 📥 {% trans "Submitted" %}: {{ b.created_at|date:'d/m/Y H:i' }}
+        </small>
+      </div>
+      <span class="studio-btn secondary" style="min-height:38px;padding:8px 14px">{% trans "Review & Decide" %} →</span>
+    </a>
+  {% empty %}
+    <div class="studio-empty">
+      <span>{% trans "All caught up" %}</span>
+      <p>{% trans "No pending customer booking requests right now." %}</p>
+    </div>
+  {% endfor %}
+</article>
 {% include 'workspace/_charts.html' %}
 <div class="studio-charts"><article class="studio-card"><div class="studio-card-heading"><h3>{% trans "Today's events" %}</h3><span class="studio-pill olive">{{ todays|length }}</span></div>{% for b in todays %}{% include '_booking_row.html' %}{% empty %}<div class="studio-empty"><span>All clear for today</span><p>{% trans 'No bookings' %}</p></div>{% endfor %}</article><article class="studio-card"><div class="studio-card-heading"><h3>{% trans 'Next 7 days' %}</h3><a class="studio-text-link" href="{% url 'calendar' %}">Calendar</a></div>{% for b in upcoming %}{% include '_booking_row.html' %}{% empty %}<div class="studio-empty">{% trans 'No bookings' %}</div>{% endfor %}</article></div>
 {% if year %}<article class="studio-card"><div class="studio-card-heading"><div><span class="studio-eyebrow">FINANCIAL YEAR</span><h3>{% trans 'Yearly profit' %}</h3><p class="studio-muted">{{ year.start|date:'d/m/Y' }} – {{ year.end|date:'d/m/Y' }}</p></div><form method="get"><label class="sr-only" for="fy">Financial year</label><select id="fy" name="fy" onchange="this.form.submit()">{% for o in fy_options %}<option value="{{ o.year }}" {% if o.year == fy_selected %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></form></div><div class="studio-year-grid"><div><span>Income</span><strong>{{ year.income|inr }}</strong></div><div><span>Expenses</span><strong>{{ year.expenses|inr }}</strong></div><div><span>Net profit</span><strong>{{ year.profit|inr }}</strong></div></div></article>{% endif %}

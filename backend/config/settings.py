@@ -161,6 +161,16 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 3  # reset link valid for 3 hours
 
 LOGIN_MAX_ATTEMPTS = 5
 LOGIN_LOCK_SECONDS = 300
+TRUSTED_PROXY_COUNT = config("TRUSTED_PROXY_COUNT", default=0 if DEBUG else 1, cast=int)
+
+_redis_url = config("REDIS_URL", default="")
+_use_db_cache = config("USE_DB_CACHE", default=not DEBUG, cast=bool)
+if _redis_url:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": _redis_url}}
+elif _use_db_cache:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "ahbs_cache"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "ahbs-dev"}}
 
 LOGGING = {
     "version": 1, "disable_existing_loggers": False,

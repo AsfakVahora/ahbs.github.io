@@ -111,10 +111,38 @@ def test_backup_views_permissions_and_flow(client, world, settings, tmp_path):
 def test_backup_db_command_keeps_only_n(world, settings, tmp_path):
     settings.BACKUP_DIR = tmp_path
     for i in range(3):
-        (tmp_path / f"hallbooking-2020010{i}-000000.json").write_text("{}")
+        (tmp_path / f"hallbooking-2020010{i}-000000.json").write_text("{}", encoding="utf-8")
     call_command("backup_db", keep=2)
     files = sorted(tmp_path.glob("hallbooking-*.json"))
-    assert len(files) == 2 and json.loads(files[-1].read_text())["format"] == backup.FORMAT
+    assert len(files) == 2 and json.loads(files[-1].read_text(encoding="utf-8"))["format"] == backup.FORMAT
+
+
+def test_restore_legacy_backup_without_booking_code(world):
+    owner, hall, b, pay = world
+    c = b.customer
+    b_legacy_1 = Booking.objects.create(
+        customer=c, hall=hall, start_date=dt.date(2025, 1, 10), end_date=dt.date(2025, 1, 10), total_rent=25000
+    )
+    b_legacy_2 = Booking.objects.create(
+        customer=c, hall=hall, start_date=dt.date(2025, 2, 14), end_date=dt.date(2025, 2, 14), total_rent=30000
+    )
+    data = json.loads(backup.backup_bytes())
+    preserved_code = b.booking_code
+    # Simulate a legacy pre-Step-1 backup where old bookings lack booking_code
+    for rec in data["records"]:
+        if rec["model"] == "bookings.booking" and rec["pk"] in (b_legacy_1.pk, b_legacy_2.pk):
+            rec["fields"].pop("booking_code", None)
+    data["records"] = [r for r in data["records"] if r["model"] != "payments.payment"]
+
+    counts = backup.restore_backup(backup.parse_and_validate(json.dumps(data).encode("utf-8")))
+    assert counts["bookings.booking"] == 4
+    restored_preserved = Booking.all_objects.get(pk=b.pk)
+    assert restored_preserved.booking_code == preserved_code
+    r1 = Booking.all_objects.get(pk=b_legacy_1.pk)
+    r2 = Booking.all_objects.get(pk=b_legacy_2.pk)
+    assert r1.booking_code.startswith("AHBS-2025-")
+    assert r2.booking_code.startswith("AHBS-2025-")
+    assert len({preserved_code, r1.booking_code, r2.booking_code}) == 3
 
 
 # ================= settings / halls / users =================

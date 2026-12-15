@@ -1,9 +1,13 @@
+import datetime as dt
 from decimal import ROUND_HALF_UP, Decimal
 from django import forms
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from apps.accounts.models import mobile_validator
 from apps.halls.models import Hall
 from apps.payments.models import Payment
+from . import services
 from .models import Booking
 
 INPUT = "w-full border border-slate-300 rounded-lg px-3 py-3 focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white"
@@ -88,3 +92,129 @@ class PaymentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         style(self)
+
+
+class HallAvailabilitySearchForm(forms.Form):
+    hall = forms.ModelChoiceField(
+        queryset=Hall.objects.filter(is_active=True).order_by("name"),
+        label=_("Hall"),
+        empty_label=_("Select a hall"),
+    )
+    date = forms.DateField(
+        label=_("Event date"),
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    start_time = forms.TimeField(
+        label=_("Start time"),
+        initial=dt.time(9, 0),
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+    )
+    end_time = forms.TimeField(
+        label=_("End time"),
+        initial=dt.time(21, 0),
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        today_iso = timezone.localdate().isoformat()
+        self.fields["date"].widget.attrs["min"] = today_iso
+        style(self)
+
+    def clean(self):
+        data = super().clean()
+        event_date = data.get("date")
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+        if event_date and event_date < timezone.localdate():
+            self.add_error("date", _("Past dates cannot be booked. Please select today or a future date."))
+        if start_time is not None and end_time is not None:
+            try:
+                data["slot"] = services.resolve_slot_for_times(start_time, end_time)
+            except ValidationError as exc:
+                for field, errs in exc.message_dict.items():
+                    for err in errs:
+                        self.add_error(field if field in self.fields else None, err)
+        return data
+
+
+class CustomerBookingRequestForm(forms.Form):
+    hall = forms.ModelChoiceField(
+        queryset=Hall.objects.filter(is_active=True).order_by("name"),
+        label=_("Hall"),
+        empty_label=_("Select a hall"),
+    )
+    event_date = forms.DateField(
+        label=_("Event date"),
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    start_time = forms.TimeField(
+        label=_("Start time"),
+        initial=dt.time(9, 0),
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+    )
+    end_time = forms.TimeField(
+        label=_("End time"),
+        initial=dt.time(21, 0),
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+    )
+    event_type = forms.ChoiceField(
+        label=_("Event type"),
+        choices=Booking.EventType.choices,
+        initial=Booking.EventType.WEDDING,
+    )
+    guests = forms.IntegerField(label=_("Guests"), min_value=1, initial=100)
+    customer_name = forms.CharField(label=_("Customer name"), max_length=120)
+    customer_mobile = forms.CharField(
+        label=_("Mobile"),
+        max_length=10,
+        validators=[mobile_validator],
+        widget=forms.TextInput(attrs={"inputmode": "numeric", "maxlength": 10}),
+    )
+    customer_email = forms.EmailField(label=_("Email"))
+    additional_requirements = forms.CharField(
+        label=_("Additional requirements"),
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["event_date"].widget.attrs["min"] = timezone.localdate().isoformat()
+        style(self)
+
+    def clean(self):
+        data = super().clean()
+        hall = data.get("hall")
+        event_date = data.get("event_date")
+        start_time = data.get("start_time")
+        end_time = data.get("end_time")
+        guests = data.get("guests")
+
+        if event_date and event_date < timezone.localdate():
+            self.add_error("event_date", _("Past dates cannot be booked. Please select today or a future date."))
+        if hall and guests and hall.capacity and guests > hall.capacity:
+            self.add_error(
+                "guests",
+                _("Guests (%(guests)s) cannot exceed %(hall)s capacity of %(cap)s.")
+                % {"guests": guests, "hall": hall.name, "cap": hall.capacity},
+            )
+        if hall and event_date and start_time is not None and end_time is not None and not self.errors:
+            try:
+                avail = services.check_hall_availability(
+                    hall=hall,
+                    event_date=event_date,
+                    start_time=start_time,
+                    end_time=end_time,
+                )
+            except ValidationError as exc:
+                for field, errs in exc.message_dict.items():
+                    for err in errs:
+                        target = "event_date" if field == "event_date" else field if field in self.fields else None
+                        self.add_error(target, err)
+            else:
+                data["slot"] = avail["slot"]
+                data["availability"] = avail
+                if not avail["available"]:
+                    self.add_error(None, avail["message"])
+        return data

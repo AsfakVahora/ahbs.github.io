@@ -13,10 +13,10 @@ from django.core.management.color import no_style
 from django.db import connection, transaction
 from django.utils import timezone
 from apps.accounts.models import User
-from apps.bookings.models import Booking, BookingLog, Customer
-from apps.core.models import BusinessProfile, WhatsAppTemplate
+from apps.bookings.models import BlockedDate, Booking, BookingLog, Customer
+from apps.core.models import BusinessProfile, Notification, WhatsAppTemplate
 from apps.expenses.models import Expense, ExpenseCategory
-from apps.halls.models import Hall
+from apps.halls.models import Hall, HallImage
 from apps.payments.models import Payment
 
 from apps.workspace.models import SocialAccount, SocialPost, AdminAudit
@@ -25,12 +25,26 @@ FORMAT, VERSION = "hall_booking_backup", 1
 MAX_BYTES = 25 * 1024 * 1024
 
 # dump / load order (parents first)
-ORDER = [(BusinessProfile, BusinessProfile.objects), (WhatsAppTemplate, WhatsAppTemplate.objects), (Hall, Hall.objects),
-         (ExpenseCategory, ExpenseCategory.objects), (Customer, Customer.objects), (Booking, Booking.all_objects),
-         (BookingLog, BookingLog.objects), (Payment, Payment.objects), (Expense, Expense.objects), (SocialAccount, SocialAccount.objects), (SocialPost, SocialPost.objects), (AdminAudit, AdminAudit.objects)]
+ORDER = [(BusinessProfile, BusinessProfile.objects), (WhatsAppTemplate, WhatsAppTemplate.objects),
+         (Hall, Hall.objects), (HallImage, HallImage.objects),
+         (ExpenseCategory, ExpenseCategory.objects), (Customer, Customer.objects),
+         (BlockedDate, BlockedDate.objects), (Booking, Booking.all_objects),
+         (BookingLog, BookingLog.objects), (Payment, Payment.objects), (Expense, Expense.objects),
+         (Notification, Notification.objects),
+         (SocialAccount, SocialAccount.objects), (SocialPost, SocialPost.objects), (AdminAudit, AdminAudit.objects)]
 LABELS = {m._meta.label_lower for m, _ in ORDER}
-USER_FKS = {"workspace.socialpost": ["created_by", "approved_by"], "workspace.adminaudit": ["actor"], "payments.payment": ["created_by"], "expenses.expense": ["created_by"], "bookings.bookinglog": ["user"]}
-USER_FIELDS = ["username", "first_name", "last_name", "email", "mobile", "role", "language", "is_active", "password", "pin_hash", "access_rules"]
+USER_FKS = {
+    "workspace.socialpost": ["created_by", "approved_by"],
+    "workspace.adminaudit": ["actor"],
+    "payments.payment": ["created_by"],
+    "expenses.expense": ["created_by"],
+    "bookings.bookinglog": ["user"],
+    "bookings.customer": ["user"],
+    "bookings.booking": ["reviewed_by"],
+    "bookings.blockeddate": ["created_by"],
+    "core.notification": ["recipient_user"],
+}
+USER_FIELDS = ["username", "first_name", "last_name", "email", "mobile", "role", "email_verified", "language", "is_active", "password", "pin_hash", "access_rules"]
 
 
 class BackupError(Exception):
@@ -85,13 +99,53 @@ def parse_and_validate(raw: bytes) -> dict:
     return data
 
 
+def _ensure_legacy_booking_codes(recs: list[dict]) -> None:
+    """Assign unique AHBS-YYYY-XXXX codes to legacy bookings missing booking_code, preserving existing codes."""
+    booking_recs = [r for r in recs if r.get("model") == "bookings.booking"]
+    if not booking_recs:
+        return
+    used_codes = set()
+    year_max: dict[int, int] = {}
+    for r in booking_recs:
+        code = (r["fields"].get("booking_code") or "").strip()
+        if code:
+            used_codes.add(code)
+            parts = code.split("-")
+            if len(parts) == 3 and parts[0] == "AHBS" and parts[1].isdigit() and parts[2].isdigit():
+                y, seq = int(parts[1]), int(parts[2])
+                if seq > year_max.get(y, 0):
+                    year_max[y] = seq
+
+    fallback_year = timezone.localdate().year
+    for r in booking_recs:
+        code = (r["fields"].get("booking_code") or "").strip()
+        if code:
+            continue
+        raw_start = str(r["fields"].get("start_date") or "")
+        year = int(raw_start[:4]) if len(raw_start) >= 4 and raw_start[:4].isdigit() else fallback_year
+        seq = year_max.get(year, 0) + 1
+        candidate = f"AHBS-{year}-{seq:04d}"
+        while candidate in used_codes:
+            seq += 1
+            candidate = f"AHBS-{year}-{seq:04d}"
+        year_max[year] = seq
+        used_codes.add(candidate)
+        r["fields"]["booking_code"] = candidate
+
+
 @transaction.atomic
 def restore_backup(data: dict) -> dict:
     """Replace business data with the backup. Raises BackupError (nothing changes) on any problem."""
     name_to_pk = {u.username: u.pk for u in User.objects.all()}
     for u in data.get("users", []):
         if u["username"] not in name_to_pk:
-            new = User(**{f: u.get(f, {} if f == "access_rules" else "" if f != "mobile" else None) for f in USER_FIELDS if f != "password"})
+            defaults = {
+                "access_rules": {},
+                "email_verified": False,
+                "mobile": None,
+                "is_active": True,
+            }
+            new = User(**{f: u.get(f, defaults.get(f, "")) for f in USER_FIELDS if f != "password"})
             new.password = u.get("password") or ""
             if not new.password:
                 new.set_unusable_password()
@@ -103,15 +157,18 @@ def restore_backup(data: dict) -> dict:
             name_to_pk[new.username] = new.pk
 
     # wipe (children first)
+    Notification.objects.all().delete()
     SocialPost.objects.all().delete()
     SocialAccount.objects.all().delete()
     AdminAudit.objects.all().delete()
     Payment.objects.all().delete()
     BookingLog.objects.all().delete()
     Booking.all_objects.all().delete()
+    BlockedDate.objects.all().delete()
     Customer.objects.all().delete()
     Expense.objects.all().delete()
     ExpenseCategory.objects.all().delete()
+    HallImage.objects.all().delete()
     Hall.objects.all().delete()
     WhatsAppTemplate.objects.all().delete()
     BusinessProfile.objects.all().delete()
@@ -120,6 +177,7 @@ def restore_backup(data: dict) -> dict:
     for r in recs:
         for f in USER_FKS.get(r["model"], []):
             r["fields"][f] = name_to_pk.get(r["fields"].get(f))
+    _ensure_legacy_booking_codes(recs)
     counts = {}
     try:
         for obj in serializers.deserialize("json", json.dumps(recs)):

@@ -1,5 +1,14 @@
 .booking-calendar {
   --bc-hour: 3rem;
+  --bc-approved: #059669;
+  --bc-approved-bg: #d1fae5;
+  --bc-pending: #d97706;
+  --bc-pending-bg: #fef3c7;
+  --bc-rejected: #dc2626;
+  --bc-rejected-bg: #fee2e2;
+  --bc-blocked: #475569;
+  --bc-blocked-bg: #e2e8f0;
+  --bc-selected: #2563eb;
   max-width: 75rem;
   margin-inline: auto;
   color: var(--hb-ink);
@@ -22,24 +31,46 @@
   border: 1px solid var(--hb-line);
   border-radius: .65rem;
   padding: .55rem .75rem;
-  min-height: 2.65rem;
+  min-height: 2.75rem;
   background: var(--hb-card);
   color: var(--hb-ink);
   font-size: .875rem;
   font-weight: 650;
 }
-.bc-new { background: var(--hb-ink); color: var(--hb-card); border-color: var(--hb-ink); white-space: nowrap; }
+.bc-new { background: var(--hb-ink); color: var(--hb-card); border-color: var(--hb-ink); white-space: nowrap; display: inline-flex; align-items: center; }
 .bc-toolbar, .bc-controls, .bc-agenda-header {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .45rem;
 }
-.bc-toolbar { justify-content: space-between; margin-block: 1rem; }
+.bc-toolbar { justify-content: space-between; margin-block: 1rem; gap: .65rem; }
 .bc-toolbar select { max-width: 11rem; }
 .bc-views { background: var(--hb-soft); border-radius: .8rem; padding: .25rem; }
 .bc-views button { border-color: transparent; background: transparent; }
 .bc-views button[aria-pressed="true"] { background: var(--hb-ink); color: var(--hb-card); }
+.bc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  align-items: center;
+  margin-bottom: .75rem;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.bc-legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+.bc-dot {
+  width: .75rem;
+  height: .75rem;
+  border-radius: 999px;
+  display: inline-block;
+  border: 2px solid currentColor;
+}
+.bc-dot.bc-status-approved { background: var(--bc-approved-bg); color: var(--bc-approved); }
+.bc-dot.bc-status-pending { background: var(--bc-pending-bg); color: var(--bc-pending); }
+.bc-dot.bc-status-rejected { background: var(--bc-rejected-bg); color: var(--bc-rejected); }
+.bc-dot.bc-status-blocked { background: var(--bc-blocked-bg); color: var(--bc-blocked); }
+.bc-dot.bc-status-selected { background: #dbeafe; color: var(--bc-selected); }
 .bc-panel {
   border: 1px solid var(--hb-line);
   border-radius: 1rem;
@@ -60,22 +91,31 @@
   gap: .15rem;
   text-align: start;
   padding: .3rem;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: inherit;
   transition: background-color .18s, border-color .18s;
 }
-.bc-cell button:hover, .bc-cell button[aria-pressed="true"] { background: var(--hb-card); border-color: var(--hb-olive); }
+.bc-cell button:hover { background: var(--hb-card); border-color: var(--hb-olive); }
+.bc-cell button[aria-pressed="true"] {
+  background: #eff6ff;
+  border-color: var(--bc-selected);
+}
 .bc-outside { opacity: .5; padding: .5rem; }
 .bc-number, .bc-outside { font-size: .78rem; font-weight: 700; }
 .bc-number { display: grid; place-items: center; min-width: 1.45rem; height: 1.45rem; }
 [aria-current="date"] .bc-number { border-radius: 50%; background: var(--hb-ink); color: var(--hb-card); }
 .bc-chip, .bc-event, .bc-agenda-item {
-  border-inline-start: 3px solid var(--event-colour, var(--hb-olive));
-  background: color-mix(in srgb, var(--event-colour, var(--hb-olive)) 15%, var(--hb-card));
+  border-inline-start: 3px solid var(--status-border, var(--event-colour, var(--hb-olive)));
+  background: var(--status-bg, color-mix(in srgb, var(--event-colour, var(--hb-olive)) 15%, var(--hb-card)));
   color: var(--hb-ink);
   border-radius: .35rem;
 }
+.bc-status-approved { --status-border: var(--bc-approved); --status-bg: var(--bc-approved-bg); }
+.bc-status-pending { --status-border: var(--bc-pending); --status-bg: var(--bc-pending-bg); }
+.bc-status-rejected { --status-border: var(--bc-rejected); --status-bg: var(--bc-rejected-bg); opacity: .85; }
+.bc-status-blocked { --status-border: var(--bc-blocked); --status-bg: var(--bc-blocked-bg); }
 .bc-chip { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .69rem; padding-inline: .25rem; }
+.bc-chip.bc-status-rejected { text-decoration: line-through; }
 .bc-message, .bc-note { margin: .65rem .8rem; font-size: .8rem; }
 .bc-message button { text-decoration: underline; }
 .bc-scroll { max-height: 37rem; overflow: auto; border-radius: 0 0 1rem 1rem; }
@@ -106,17 +146,57 @@
 }
 .bc-event { min-width: 0; margin: .18rem; padding: .3rem; overflow: hidden; font-size: .75rem; }
 .bc-event strong, .bc-event span { display: block; overflow: hidden; text-overflow: ellipsis; }
-.bc-event:hover, .bc-agenda-item:hover { text-decoration: underline; }
+.bc-event[href]:hover, .bc-agenda-item[href]:hover { text-decoration: underline; }
 .bc-agenda { margin-top: 1rem; padding: .85rem; }
 .bc-agenda-header { justify-content: space-between; margin-bottom: .5rem; }
 .bc-agenda h2 { font-weight: 700; }
-.bc-agenda-item { display: flex; flex-wrap: wrap; gap: .25rem .75rem; padding: .55rem; margin-top: .4rem; font-size: .85rem; }
+.bc-agenda-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .75rem;
+  padding: .6rem .75rem;
+  margin-top: .45rem;
+  font-size: .85rem;
+}
+.bc-agenda-main { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.bc-badge {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--status-border, var(--hb-line));
+  background: var(--status-bg, var(--hb-soft));
+}
 .bc-agenda p { font-size: .85rem; }
-@media (max-width: 520px) {
+body.studio-dark .booking-calendar {
+  --bc-approved: #34d399;
+  --bc-approved-bg: #133529;
+  --bc-pending: #fbbf24;
+  --bc-pending-bg: #3b2a10;
+  --bc-rejected: #f87171;
+  --bc-rejected-bg: #3f181d;
+  --bc-blocked: #94a3b8;
+  --bc-blocked-bg: #27303b;
+  --bc-selected: #60a5fa;
+}
+body.studio-dark .booking-calendar .bc-cell button[aria-pressed="true"] {
+  background: #172554;
+  border-color: var(--bc-selected);
+}
+body.studio-dark .booking-calendar .bc-dot.bc-status-selected {
+  background: #172554;
+  color: var(--bc-selected);
+}
+@media (max-width: 640px) {
+  .bc-toolbar { flex-direction: column; align-items: stretch; }
+  .bc-controls { justify-content: space-between; }
+  .bc-toolbar select { max-width: none; flex: 1 1 auto; }
   .bc-month { gap: .12rem; padding-inline: .22rem; }
-  .bc-cell { min-height: 4.75rem; }
+  .bc-cell { min-height: 4.5rem; }
   .bc-cell button { padding: .15rem; }
-  .bc-chip { font-size: .63rem; }
+  .bc-chip { font-size: .62rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bc-enter { animation: none; }

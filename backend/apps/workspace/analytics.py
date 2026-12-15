@@ -21,14 +21,14 @@ def metrics(user, months=6, hall_id=None, today=None):
     labels=[]
     for n in range(months):
         idx=index+n;labels.append(f'{idx//12}-{idx%12+1:02d}')
-    counts=Counter(b['start_date'].strftime('%Y-%m') for b in rows if b['status']!='cancelled')
+    counts=Counter(b['start_date'].strftime('%Y-%m') for b in rows if b['status'] not in ('cancelled','rejected','pending'))
     status=Counter(b['status'] for b in rows)
-    events=Counter(b['event_type'] for b in rows if b['status']!='cancelled')
+    events=Counter(b['event_type'] for b in rows if b['status'] not in ('cancelled','rejected','pending'))
     halls=list(Hall.objects.filter(is_active=True).values('id','name'))
     if hall_id:halls=[h for h in halls if h['id']==hall_id]
     end=today+dt.timedelta(days=29)
     slots=set();hall_slots=Counter()
-    upcoming=base.exclude(status='cancelled').filter(hall_id__in=[h['id'] for h in halls],start_date__lte=end,end_date__gte=today)
+    upcoming=base.exclude(status__in=('cancelled','rejected','pending')).filter(hall_id__in=[h['id'] for h in halls],start_date__lte=end,end_date__gte=today)
     for b in upcoming.values('hall_id','start_date','end_date','slot'):
         d=max(today,b['start_date'])
         while d<=min(end,b['end_date']):
@@ -44,7 +44,7 @@ def metrics(user, months=6, hall_id=None, today=None):
         result.update(income=[float(m['income']) for m in report['monthly']],expenses=[float(m['expenses']) for m in report['monthly']],
             net_income=float(report['income']),spend=float(report['expenses']),profit=float(report['net_profit']) if report['net_profit'] is not None else None,
             expense_categories=[{'name':c['name'],'value':float(c['total'])} for c in report['expense_categories']])
-        due=with_money(base.exclude(status='cancelled')).filter(balance_amt__gt=0).order_by('start_date').select_related('customer','hall')
+        due=with_money(base.exclude(status__in=('cancelled','rejected','pending'))).filter(balance_amt__gt=0).order_by('start_date').select_related('customer','hall')
         totals=list(due)
         result['pending']=float(sum((b.balance_amt for b in totals),Decimal('0')))
         result['overdue']=float(sum((b.balance_amt for b in totals if b.start_date<today),Decimal('0')))

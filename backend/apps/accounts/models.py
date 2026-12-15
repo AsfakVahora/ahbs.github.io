@@ -12,10 +12,12 @@ class User(AbstractUser):
         OWNER = "owner", _("Owner")
         MANAGER = "manager", _("Manager")
         STAFF = "staff", _("Staff")
+        CUSTOMER = "customer", _("Customer")
 
     mobile = models.CharField(_("Mobile"), max_length=10, unique=True, null=True, blank=True,
                               validators=[mobile_validator])
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STAFF)
+    email_verified = models.BooleanField(_("Email verified"), default=False)
     language = models.CharField(max_length=5, choices=[("en", "English"), ("hi", "हिन्दी"), ("gu", "ગુજરાતી")],
                                 default="gu")
     pin_hash = models.CharField(max_length=128, blank=True)
@@ -25,6 +27,8 @@ class User(AbstractUser):
             self.mobile = None  # keep unique constraint happy
         if self.is_superuser:
             self.role = self.Role.OWNER
+        elif self.role == self.Role.CUSTOMER:
+            self.is_staff = False
         super().save(*args, **kwargs)
 
     access_rules = models.JSONField(default=dict, blank=True)
@@ -39,6 +43,10 @@ class User(AbstractUser):
     def is_owner(self): return self.role == self.Role.OWNER
     @property
     def is_manager_or_above(self): return self.role in (self.Role.OWNER, self.Role.MANAGER)
+    @property
+    def is_hall_staff(self): return self.role in (self.Role.OWNER, self.Role.MANAGER, self.Role.STAFF)
+    @property
+    def is_customer(self): return self.role == self.Role.CUSTOMER
 
     # --- optional 4-digit lock PIN ---
     def set_pin(self, pin: str):

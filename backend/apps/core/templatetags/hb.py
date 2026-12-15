@@ -31,8 +31,9 @@ def inr(value):
 
 PAY_CLASSES = {"paid": "bg-emerald-100 text-emerald-800", "partial": "bg-amber-100 text-amber-800",
                "pending": "bg-rose-100 text-rose-800"}
-STATUS_CLASSES = {"tentative": "bg-slate-100 text-slate-700", "confirmed": "bg-teal-100 text-teal-800",
-                  "completed": "bg-blue-100 text-blue-800", "cancelled": "bg-red-100 text-red-700 line-through"}
+STATUS_CLASSES = {"pending": "bg-amber-100 text-amber-800", "tentative": "bg-slate-100 text-slate-700",
+                  "confirmed": "bg-teal-100 text-teal-800", "completed": "bg-blue-100 text-blue-800",
+                  "cancelled": "bg-red-100 text-red-700 line-through", "rejected": "bg-rose-100 text-rose-800 line-through"}
 
 
 @register.filter
