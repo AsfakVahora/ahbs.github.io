@@ -57,7 +57,7 @@
           <tbody>
             {% for b in bookings %}
               <tr>
-                <td class="font-semibold">{{ b.booking_code }}</td>
+                <td class="font-semibold"><a href="{% url 'customer_booking_detail' b.pk %}" class="studio-text-link">{{ b.booking_code }}</a></td>
                 <td>{{ b.hall.name }}</td>
                 <td>{{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %}</td>
                 <td>{{ b.get_slot_display }}</td>

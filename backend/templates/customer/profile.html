@@ -1,0 +1,33 @@
+{% extends "customer_base.html" %}{% load i18n %}
+{% block title %}{% trans "My Profile" %} · AHBS{% endblock %}
+{% block content %}
+<section class="cp-wrap max-w-3xl">
+  <header class="cp-hero">
+    <div>
+      <span class="studio-eyebrow">{% trans "CUSTOMER ACCOUNT" %}</span>
+      <h1>{% trans "My Profile" %}</h1>
+      <p>{% trans "Keep your contact details up to date for booking requests, notifications and receipts." %}</p>
+    </div>
+    <a href="{% url 'customer_portal' %}" class="studio-btn secondary">{% trans "Back to My Bookings" %}</a>
+  </header>
+
+  <div class="cp-card">
+    <form method="post" class="grid gap-5 md:grid-cols-2" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="md:col-span-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="{% if field.name == 'address' %}md:col-span-2{% endif %}">
+          <label for="{{ field.id_for_label }}" class="block text-sm font-semibold mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="text-xs text-slate-500 mt-1">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="text-xs text-red-700 mt-1">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="md:col-span-2 flex flex-wrap gap-3 pt-2">
+        <button type="submit" class="studio-btn">{% trans "Save Profile" %}</button>
+        <a href="{% url 'customer_portal' %}" class="studio-btn secondary">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

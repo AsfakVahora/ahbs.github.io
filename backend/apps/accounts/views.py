@@ -11,8 +11,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from apps.bookings.models import Customer
-from .decorators import staff_required
-from .forms import CustomerRegisterForm, LoginForm
+from .decorators import customer_required, staff_required
+from .forms import CustomerProfileForm, CustomerRegisterForm, LoginForm
 from .models import User
 
 MAX_PIN_TRIES = 5
@@ -80,6 +80,19 @@ def customer_register(request):
                 return redirect(nxt or "customer_portal")
 
     return render(request, "registration/register.html", {"form": form, "next": nxt})
+
+
+@login_required
+@customer_required
+def customer_profile(request):
+    """View and edit the authenticated customer's profile."""
+    customer = Customer.objects.filter(user=request.user).first()
+    form = CustomerProfileForm(request.POST or None, user=request.user, customer=customer)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Your profile has been updated."))
+        return redirect("customer_profile")
+    return render(request, "customer/profile.html", {"form": form, "customer": customer})
 
 
 @login_required

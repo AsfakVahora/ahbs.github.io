@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -164,6 +164,18 @@ def customer_portal(request):
             "halls_count": Hall.objects.filter(is_active=True).count(),
         },
     )
+
+
+@login_required
+@customer_required
+def customer_booking_detail(request, pk):
+    """Show only the authenticated customer's own booking request details."""
+    booking = get_object_or_404(
+        Booking.objects.select_related("hall", "customer"),
+        pk=pk,
+        customer__user=request.user,
+    )
+    return render(request, "customer/booking_detail.html", {"booking": booking})
 
 
 @login_required

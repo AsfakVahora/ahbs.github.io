@@ -4,6 +4,7 @@ from . import customer_views, views
 urlpatterns = [
     path("availability/", customer_views.public_availability, name="public_availability"),
     path("portal/", customer_views.customer_portal, name="customer_portal"),
+    path("portal/bookings/<int:pk>/", customer_views.customer_booking_detail, name="customer_booking_detail"),
     path("portal/book/", customer_views.customer_booking_create, name="customer_booking_create"),
     path("bookings/", views.booking_list, name="booking_list"),
     path("bookings/new/", views.booking_create, name="booking_new"),
