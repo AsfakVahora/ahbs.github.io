@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hall availability · Anand Hall</title>
+  <link rel="icon" href="../static/branding/anand-hall-logo.png">
+  <link rel="stylesheet" href="../static/css/admin-ozylix.css">
+  <link rel="stylesheet" href="../static/css/admin-studio.css">
+  <link rel="stylesheet" href="availability.css">
+  <script defer src="availability.js"></script>
+</head>
+<body class="hb-admin">
+  <main>
+    <header>
+      <img src="../static/branding/anand-hall-logo.png" width="64" height="64" alt="">
+      <strong>Anand Hall Booking System</strong>
+    </header>
+    <section class="studio-hero">
+      <div>
+        <h1>Check hall availability</h1>
+        <form class="studio-filter-row">
+          <label>Event date<input type="date" required name="date"></label>
+          <label>Time slot
+            <select name="slot">
+              <option value="full">Full day</option>
+              <option value="morning">Morning · before noon</option>
+              <option value="evening">Evening · from noon</option>
+            </select>
+          </label>
+          <button class="studio-btn">Check availability</button>
+        </form>
+      </div>
+    </section>
+    <p class="studio-notice">Demo availability only. Sign-in and booking requests require the live booking service.</p>
+    <section aria-live="polite" aria-atomic="true">
+      <h2 id="summary"></h2>
+      <div id="halls"></div>
+    </section>
+  </main>
+</body>
+</html>
