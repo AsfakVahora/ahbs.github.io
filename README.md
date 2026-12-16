@@ -1,9 +1,10 @@
 # AHBS — Anand Hall Booking System
 
-Admin-only hall booking system with the website served directly from the repository root.
+Anand Hall has separate customer and staff entry links.
 
 ## Website
-https://asfakvahora.github.io/ahbs.github.io/
+- [Customer availability](https://asfakvahora.github.io/ahbs.github.io/customer/) uses a sample schedule with hall IDs, dates and slots only.
+- [Staff dashboard](https://asfakvahora.github.io/ahbs.github.io/staff/) opens the existing demo login or dashboard.
 
 - Admin ID: `admin`
 - Demo password: `Demo@123`
@@ -13,6 +14,8 @@ https://asfakvahora.github.io/ahbs.github.io/
 - The Pages preview cannot persist database writes or publish social posts.
 
 ## Full Django application
+On Django, /customer/ opens the public availability search and /staff/ opens the protected dashboard. Existing routes and account roles still apply.
+
 All server code is preserved in `backend/`: models, permissions, sessions, migrations,
 booking/payment workflows, social studio, tests and deployment files.
 
