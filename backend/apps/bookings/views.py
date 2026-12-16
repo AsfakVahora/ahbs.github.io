@@ -8,7 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
-from apps.accounts.decorators import manager_required
+from apps.accounts.decorators import manager_required, staff_required
 from apps.halls.models import Hall
 from apps.payments.models import Payment
 from . import services, whatsapp
@@ -30,6 +30,7 @@ def flash_validation(request, exc: ValidationError):
 
 
 @login_required
+@staff_required
 def booking_list(request):
     qs = services.with_money(Booking.objects.select_related("customer", "hall"))
     q = request.GET.get("q", "").strip()
@@ -91,16 +92,19 @@ def _form_view(request, instance=None):
 
 
 @login_required
+@staff_required
 def booking_create(request):
     return _form_view(request)
 
 
 @login_required
+@staff_required
 def booking_edit(request, pk):
     return _form_view(request, get_object_or_404(Booking.objects.select_related("customer", "hall"), pk=pk))
 
 
 @login_required
+@staff_required
 def booking_detail(request, pk):
     booking = get_object_or_404(services.with_money(Booking.objects.select_related("customer", "hall")), pk=pk)
     booking.pstatus = services.pay_status(booking.net_paid, booking.balance_amt)
@@ -110,6 +114,7 @@ def booking_detail(request, pk):
 
 
 @login_required
+@staff_required
 @require_POST
 def payment_add(request, pk):
     booking = get_object_or_404(Booking, pk=pk)
@@ -139,6 +144,32 @@ def payment_delete(request, pk):
 
 @manager_required
 @require_POST
+def booking_approve(request, pk):
+    booking = get_object_or_404(Booking, pk=pk)
+    try:
+        approved = services.approve_booking(booking, admin_user=request.user)
+    except ValidationError as e:
+        flash_validation(request, e)
+    else:
+        messages.success(request, _("Booking %(code)s approved.") % {"code": approved.booking_code})
+    return redirect("booking_detail", pk=pk)
+
+
+@manager_required
+@require_POST
+def booking_reject(request, pk):
+    booking = get_object_or_404(Booking, pk=pk)
+    try:
+        rejected = services.reject_booking(booking, admin_user=request.user, reason=request.POST.get("reason", ""))
+    except ValidationError as e:
+        flash_validation(request, e)
+    else:
+        messages.success(request, _("Booking %(code)s rejected.") % {"code": rejected.booking_code})
+    return redirect("booking_detail", pk=pk)
+
+
+@manager_required
+@require_POST
 def booking_cancel(request, pk):
     booking = get_object_or_404(Booking, pk=pk)
     services.cancel_booking(booking, request.user)
@@ -155,11 +186,13 @@ def booking_delete(request, pk):
 
 
 @login_required
+@staff_required
 def calendar_page(request):
     return render(request, "bookings/calendar.html", {"halls": Hall.objects.filter(is_active=True)})
 
 
 @login_required
+@staff_required
 def booking_whatsapp(request, pk, key):
     """Redirects to wa.me with a ready message (customer's language unless ?lang= is given)."""
     if key not in whatsapp.KEYS:

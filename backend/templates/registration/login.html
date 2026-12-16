@@ -6,14 +6,18 @@
   {% if demo_login_enabled %}<div class="ahbs-demo-credentials">Development demo · ID: <b>admin</b> · Password: <b>Demo@123</b></div>{% endif %}<p class="text-slate-500 mb-5">{% trans "Please login to continue" %}</p>
   <form method="post">{% csrf_token %}
     {% if form.non_field_errors %}<p class="mb-3 text-sm text-red-600">{{ form.non_field_errors.0 }}</p>{% endif %}
-    <label class="block text-sm mb-1">{{ form.username.label }}</label>
-    <input name="username" required class="w-full border rounded-lg px-3 py-3 mb-4" autofocus autocomplete="username">
-    <label class="block text-sm mb-1">{% trans "Password" %}</label>
-    <input type="password" name="password" required class="w-full border rounded-lg px-3 py-3 mb-4" autocomplete="current-password">
+    <label class="block text-sm mb-1" for="id_username">{{ form.username.label }}</label>
+    <input id="id_username" name="username" value="{{ form.username.value|default:'' }}" required class="w-full border rounded-lg px-3 py-3 mb-4" autofocus autocomplete="username">
+    <label class="block text-sm mb-1" for="id_password">{% trans "Password" %}</label>
+    <input id="id_password" type="password" name="password" required class="w-full border rounded-lg px-3 py-3 mb-4" autocomplete="current-password">
     <input type="hidden" name="next" value="{{ next }}">
     <button class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3 font-semibold">{% trans "Login" %}</button>
   </form>
   <p class="text-center text-sm mt-4"><a class="text-teal-700" href="{% url 'password_reset' %}">{% trans "Forgot password?" %}</a></p>
+  <p class="text-center text-sm mt-2 flex justify-center gap-4 flex-wrap">
+    <a class="text-teal-700 underline" href="{% url 'public_availability' %}">{% trans "Check Hall Availability" %}</a>
+    <a class="text-teal-700 underline" href="{% url 'public_customer_register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% trans "New customer? Register" %}</a>
+  </p>
   <form action="{% url 'set_language' %}" method="post" class="mt-4 flex justify-center gap-2 text-sm">{% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <button name="language" value="gu" class="underline">ગુજરાતી</button>

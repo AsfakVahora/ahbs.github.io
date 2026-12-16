@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
-from apps.accounts.decorators import manager_required, owner_required
+from apps.accounts.decorators import manager_required, owner_required, staff_required
 from apps.accounts.models import User
 from apps.bookings.whatsapp import DEFAULTS, KEYS
 from apps.halls.models import Hall
@@ -139,10 +139,23 @@ def backup_restore(request):
 
 # ---------------- notifications ----------------
 @login_required
+@staff_required
 def notifications_page(request):
-    return render(request, "manage/notifications.html", {"items": get_notifications(request.user)})
+    items = get_notifications(request.user)
+    booking_requests = [i for i in items if i["type"] == "booking_request"]
+    reminders = [i for i in items if i["type"] != "booking_request"]
+    return render(
+        request,
+        "manage/notifications.html",
+        {
+            "items": items,
+            "booking_requests": booking_requests,
+            "reminders": reminders,
+        },
+    )
 
 
 @login_required
+@staff_required
 def notifications_count(request):
     return JsonResponse({"count": len(get_notifications(request.user))})

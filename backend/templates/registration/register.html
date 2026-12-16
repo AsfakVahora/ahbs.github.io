@@ -1,0 +1,33 @@
+{% extends "customer_base.html" %}{% load i18n static %}
+{% block title %}{% trans "Customer Registration" %} · AHBS{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-8 bg-white rounded-2xl shadow p-6 border">
+  <img class="ahbs-login-logo" src="{% static 'branding/anand-hall-logo.png' %}" alt="Anand Marriage Hall logo">
+  <h1 class="text-2xl font-semibold text-teal-700 mb-1 text-center">{% trans "Create Customer Account" %}</h1>
+  <p class="text-slate-500 text-sm mb-5 text-center">{% trans "Register to request hall bookings and track approvals." %}</p>
+
+  <form method="post" novalidate>{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}
+      <div class="cp-error-box">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <input id="{{ field.id_for_label }}"
+               type="{{ field.field.widget.input_type|default:'text' }}"
+               name="{{ field.html_name }}"
+               value="{% if field.field.widget.input_type != 'password' %}{{ field.value|default:'' }}{% endif %}"
+               {% if field.field.required %}required{% endif %}
+               class="w-full border rounded-lg px-3 py-3">
+        {% for err in field.errors %}<p class="text-red-600 text-xs mt-1">{{ err }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3 font-semibold">{% trans "Register" %}</button>
+  </form>
+
+  <p class="text-center text-sm mt-4">
+    <a class="text-teal-700" href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% trans "Already have an account? Login" %}</a>
+  </p>
+</div>
+{% endblock %}

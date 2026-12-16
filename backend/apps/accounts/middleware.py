@@ -1,3 +1,4 @@
+import ipaddress
 import time
 from django.conf import settings
 from django.shortcuts import redirect
@@ -24,21 +25,45 @@ class LoginRateLimitMiddleware:
     def __init__(self, get_response): self.get_response = get_response
 
     @staticmethod
-    def _key(request):
-        ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip()
-        return f"login-fail:{ip}"
+    def _client_ip(request) -> str:
+        remote = (request.META.get("REMOTE_ADDR") or "").strip()
+        trusted_proxies = getattr(settings, "TRUSTED_PROXY_COUNT", 0)
+        if trusted_proxies > 0:
+            raw_xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
+            if raw_xff:
+                candidates = []
+                for part in raw_xff.split(","):
+                    token = part.strip()
+                    try:
+                        candidates.append(str(ipaddress.ip_address(token)))
+                    except ValueError:
+                        continue
+                if len(candidates) >= trusted_proxies:
+                    return candidates[-trusted_proxies]
+        try:
+            return str(ipaddress.ip_address(remote)) if remote else "unknown"
+        except ValueError:
+            return "unknown"
+
+    @classmethod
+    def _key(cls, request):
+        return f"login-fail:{cls._client_ip(request)}"
 
     def __call__(self, request):
         is_login = request.path.rstrip("/") == "/accounts/login" and request.method == "POST"
-        if is_login and cache.get(self._key(request), 0) >= settings.LOGIN_MAX_ATTEMPTS:
+        key = self._key(request) if is_login else None
+        if is_login and cache.get(key, 0) >= settings.LOGIN_MAX_ATTEMPTS:
             return HttpResponse(_("Too many failed attempts. Try again in a few minutes."), status=429)
         response = self.get_response(request)
         if is_login:
             if response.status_code == 302:
-                cache.delete(self._key(request))
+                cache.delete(key)
             else:
-                key = self._key(request)
-                cache.set(key, cache.get(key, 0) + 1, settings.LOGIN_LOCK_SECONDS)
+                if not cache.add(key, 1, settings.LOGIN_LOCK_SECONDS):
+                    try:
+                        cache.incr(key)
+                    except ValueError:
+                        cache.set(key, 1, settings.LOGIN_LOCK_SECONDS)
         return response
 
 
@@ -50,7 +75,7 @@ class PinLockMiddleware:
 
     def __call__(self, request):
         user = getattr(request, "user", None)
-        if user and user.is_authenticated and user.pin_hash and not request.path.startswith(self.EXEMPT):
+        if user and user.is_authenticated and user.is_hall_staff and user.pin_hash and not request.path.startswith(self.EXEMPT):
             from apps.core.models import BusinessProfile
             minutes = BusinessProfile.get().pin_timeout_minutes
             now, s = time.time(), request.session

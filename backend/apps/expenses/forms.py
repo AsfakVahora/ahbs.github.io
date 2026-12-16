@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from apps.bookings.forms import style
 from .models import Expense, ExpenseCategory
 
@@ -13,7 +14,8 @@ class ExpenseForm(forms.ModelForm):
         super().__init__(*a, **kw)
         self.fields["category"].queryset = ExpenseCategory.objects.filter(is_active=True)
         style(self)
-        self.fields["bill"].widget.attrs["accept"] = "image/*"
+        self.fields["bill"].widget.attrs["accept"] = "image/*,.pdf,application/pdf"
+        self.fields["bill"].help_text = _("JPG, PNG, WebP, or PDF (max 5 MB).")
 
 
 class CategoryForm(forms.ModelForm):

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from apps.core.models import TimeStampedModel
@@ -54,16 +54,31 @@ class Payment(TimeStampedModel):
             raise ValidationError({"amount": _("Refund cannot be more than the amount received (₹%(paid)s).") % {"paid": current}})
 
     @staticmethod
-    def next_receipt_no(year: int) -> str:
+    def next_receipt_no(year: int, offset: int = 0) -> str:
         """HB-2026-0001 style, sequence restarts every year."""
         prefix = f"HB-{year}-"
         last = Payment.objects.filter(receipt_no__startswith=prefix).order_by("-receipt_no").first()
-        seq = int(last.receipt_no.rsplit("-", 1)[1]) + 1 if last else 1
+        seq = (int(last.receipt_no.rsplit("-", 1)[1]) + 1 if last else 1) + offset
         return f"{prefix}{seq:04d}"
 
     def save(self, *args, **kwargs):
+        from apps.bookings.models import Booking
+
         with transaction.atomic():
+            if self.booking_id:
+                Booking.objects.select_for_update().filter(pk=self.booking_id).exists()
             self.full_clean(exclude=["receipt_no"])
-            if not self.receipt_no:
-                self.receipt_no = self.next_receipt_no(self.date.year)
-            super().save(*args, **kwargs)
+            if self.receipt_no:
+                super().save(*args, **kwargs)
+                return
+            for attempt in range(10):
+                self.receipt_no = self.next_receipt_no(self.date.year, offset=attempt)
+                try:
+                    with transaction.atomic():
+                        super().save(*args, **kwargs)
+                    return
+                except IntegrityError as exc:
+                    if "receipt_no" in str(exc).lower() and attempt < 9:
+                        self.receipt_no = ""
+                        continue
+                    raise

@@ -1,0 +1,84 @@
+{% extends "customer_base.html" %}{% load i18n hb %}
+{% block title %}{% trans "My Bookings" %} · AHBS{% endblock %}
+{% block content %}
+<section class="cp-wrap">
+  <header class="cp-hero">
+    <div>
+      <span class="studio-eyebrow">{% trans "CUSTOMER PORTAL" %}</span>
+      <h1>{% blocktrans with name=user.first_name|default:user.username %}Welcome, {{ name }}{% endblocktrans %}</h1>
+      <p>{% trans "Search hall availability, request new event dates, and track approval updates for your bookings." %}</p>
+      <p class="text-xs opacity-75 mt-2">{% trans "Login ID" %}: <strong>{{ user.mobile|default:user.username }}</strong>{% if user.email %} · <strong>{{ user.email }}</strong>{% endif %}</p>
+    </div>
+    <div class="studio-filter-row">
+      <a href="{% url 'public_availability' %}" class="studio-btn">{% trans "Search Hall Availability" %}</a>
+      <a href="{% url 'customer_booking_create' %}" class="studio-btn secondary">{% trans "+ Request Booking" %}</a>
+    </div>
+  </header>
+
+  <div class="studio-metrics">
+    <div class="studio-metric"><span>{% trans "Total Requests" %}</span><strong>{{ counts.total }}</strong></div>
+    <div class="studio-metric"><span>{% trans "Pending Approval" %}</span><strong>{{ counts.pending }}</strong></div>
+    <div class="studio-metric"><span>{% trans "Confirmed" %}</span><strong>{{ counts.confirmed }}</strong></div>
+    <div class="studio-metric"><span>{% trans "Active Halls" %}</span><strong>{{ halls_count }}</strong></div>
+  </div>
+
+  {% if notifications %}
+    <div class="cp-card">
+      <h2 class="text-lg font-semibold mb-3">{% trans "Recent Updates" %}</h2>
+      <div class="grid gap-2">
+        {% for n in notifications %}
+          <div class="p-3 rounded-xl bg-slate-50 border text-sm">
+            <strong>{{ n.title }}</strong>
+            <p class="text-slate-600 text-xs mt-1">{{ n.message }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="cp-card">
+    <div class="studio-card-heading">
+      <h2>{% trans "My Booking Requests" %}</h2>
+      <a href="{% url 'public_availability' %}" class="studio-text-link">{% trans "Check Availability →" %}</a>
+    </div>
+    {% if bookings %}
+      <div class="hb-table-scroll">
+        <table class="w-full text-sm">
+          <thead>
+            <tr>
+              <th>{% trans "Booking ID" %}</th>
+              <th>{% trans "Hall" %}</th>
+              <th>{% trans "Event Date" %}</th>
+              <th>{% trans "Slot" %}</th>
+              <th>{% trans "Event Type" %}</th>
+              <th>{% trans "Status" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td class="font-semibold"><a href="{% url 'customer_booking_detail' b.pk %}" class="studio-text-link">{{ b.booking_code }}</a></td>
+                <td>{{ b.hall.name }}</td>
+                <td>{{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %}</td>
+                <td>{{ b.get_slot_display }}</td>
+                <td>{{ b.get_event_type_display }}</td>
+                <td>
+                  <span class="cp-badge {% if b.status == 'confirmed' or b.status == 'completed' %}cp-badge-available{% elif b.status == 'pending' %}cp-badge-pending{% elif b.status == 'rejected' or b.status == 'cancelled' %}cp-badge-not_available{% else %}cp-badge-blocked{% endif %}">
+                    {{ b.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="studio-empty">
+        <span>{% trans "No booking requests yet" %}</span>
+        <p>{% trans "Search hall availability to find open dates and submit your first booking request." %}</p>
+        <a href="{% url 'public_availability' %}" class="studio-btn">{% trans "Search Hall Availability" %}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

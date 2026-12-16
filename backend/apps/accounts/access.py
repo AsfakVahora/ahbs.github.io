@@ -13,12 +13,30 @@ CAPABILITIES = {
     'social_approve': ('Approve, schedule and record published posts', 'manager'),
 }
 
+CUSTOMER_ALLOWED_ROUTES = {
+    'set_language',
+    'logout',
+    'password_change',
+    'password_reset',
+    'password_reset_done',
+    'password_reset_confirm',
+    'password_reset_complete',
+    'manifest',
+    'service_worker',
+    'offline',
+    'healthz',
+}
+
+
 def can_access(user, key):
-    if not user.is_authenticated or not user.is_active: return False
-    if user.is_owner: return True
-    if key not in CAPABILITIES: return False
+    if not user.is_authenticated or not user.is_active or not user.is_hall_staff:
+        return False
+    if user.is_owner:
+        return True
+    if key not in CAPABILITIES:
+        return False
     ceiling = CAPABILITIES[key][1]
-    baseline = ceiling == 'all' or user.is_manager_or_above
+    baseline = (ceiling == 'all' and user.is_hall_staff) or user.is_manager_or_above
     if ceiling == 'delegatable':
         return user.access_rules.get(key, baseline) is True
     return baseline and user.access_rules.get(key, True) is not False
@@ -27,7 +45,7 @@ def can_access(user, key):
 def route_capability(name, method='GET'):
     routes = {
         'dashboard':'bookings_view','api_dashboard':'bookings_view','notifications':'bookings_view','notifications_count':'bookings_view','api_notifications':'bookings_view','booking_list':'bookings_view','booking_detail':'bookings_view','calendar':'bookings_view','booking_whatsapp':'bookings_view',
-        'booking_new':'bookings_create','booking_edit':'bookings_edit','payment_add':'payments',
+        'booking_new':'bookings_create','booking_edit':'bookings_edit','booking_approve':'bookings_edit','booking_reject':'bookings_edit','payment_add':'payments',
         'booking_cancel':'bookings_cancel','booking_delete':'bookings_delete','payment_delete':'bookings_delete',
         'expense_list':'expenses','expense_new':'expenses','expense_edit':'expenses','expense_delete':'expenses','category_add':'expenses',
         'reports':'reports','export_xlsx':'reports','export_csv':'reports','export_pdf':'reports',
@@ -47,9 +65,16 @@ def route_capability(name, method='GET'):
 
 
 def request_allowed(user, request):
-    match=getattr(request,'resolver_match',None)
-    name=match.url_name if match else ''
-    key=route_capability(name or '',request.method)
+    match = getattr(request, 'resolver_match', None)
+    name = (match.url_name if match else '') or ''
+    if user.is_customer:
+        if name == 'media':
+            path = match.kwargs.get('path', '')
+            return path.startswith(('halls/', 'logo/'))
+        if name in CUSTOMER_ALLOWED_ROUTES or name.startswith(('customer_', 'public_')):
+            return True
+        return False
+    key = route_capability(name, request.method)
     if key and not can_access(user,key):return False
     if key in ('bookings_create','bookings_edit','payments','bookings_cancel','bookings_delete') and not can_access(user,'bookings_view'):return False
     if name=='media':

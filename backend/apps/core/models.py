@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
@@ -76,3 +77,45 @@ class WhatsAppTemplate(models.Model):
 
     def __str__(self):
         return f"{self.key}/{self.language}"
+
+
+class Notification(TimeStampedModel):
+    """In-app notifications for admins (new customer requests) and customers (booking/payment updates)."""
+    class RecipientType(models.TextChoices):
+        ADMIN = "admin", _("Admin")
+        CUSTOMER = "customer", _("Customer")
+
+    class Kind(models.TextChoices):
+        BOOKING_REQUESTED = "booking_requested", _("New booking request")
+        BOOKING_APPROVED = "booking_approved", _("Booking approved")
+        BOOKING_REJECTED = "booking_rejected", _("Booking rejected")
+        BOOKING_CANCELLED = "booking_cancelled", _("Booking cancelled")
+        PAYMENT_RECEIVED = "payment_received", _("Payment received")
+        SYSTEM = "system", _("System")
+
+    recipient_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="notifications"
+    )
+    recipient_type = models.CharField(max_length=12, choices=RecipientType.choices, default=RecipientType.ADMIN, db_index=True)
+    kind = models.CharField(max_length=24, choices=Kind.choices, default=Kind.SYSTEM)
+    booking = models.ForeignKey("bookings.Booking", null=True, blank=True, on_delete=models.CASCADE, related_name="notifications")
+    title = models.CharField(max_length=160)
+    message = models.TextField(blank=True)
+    is_read = models.BooleanField(default=False, db_index=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["recipient_type", "is_read", "created_at"], name="core_notifi_recipie_a15f0e_idx"),
+            models.Index(fields=["recipient_user", "is_read", "created_at"], name="core_notifi_recipie_82c12c_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.recipient_type}: {self.title}"
+
+    def mark_read(self):
+        if not self.is_read:
+            self.is_read = True
+            self.read_at = timezone.now()
+            self.save(update_fields=["is_read", "read_at", "updated_at"])

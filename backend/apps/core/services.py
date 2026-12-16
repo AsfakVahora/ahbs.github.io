@@ -5,7 +5,7 @@ from django.utils import timezone
 from apps.bookings.models import Booking
 from apps.bookings.services import pay_status, pending_total, with_money
 from apps.core.dates import financial_year_range
-from apps.core.models import BusinessProfile
+from apps.core.models import BusinessProfile, Notification
 from apps.expenses.models import Expense
 from apps.payments.models import Payment
 
@@ -24,11 +24,29 @@ def year_summary(fy_year, start_month):
 
 def dashboard_stats(show_money=True, today=None, fy_year=None):
     today = today or timezone.localdate()
-    active = Booking.objects.exclude(status=Booking.Status.CANCELLED).select_related("customer", "hall")
+    active = Booking.objects.exclude(
+        status__in=(Booking.Status.CANCELLED, Booking.Status.REJECTED, Booking.Status.PENDING)
+    ).select_related("customer", "hall")
+    pending_requests = list(
+        Booking.objects.filter(status=Booking.Status.PENDING)
+        .select_related("customer", "hall")
+        .order_by("start_date", "-created_at", "-id")
+    )
+    unread_request_notifications = Notification.objects.filter(
+        recipient_type=Notification.RecipientType.ADMIN,
+        kind=Notification.Kind.BOOKING_REQUESTED,
+        is_read=False,
+        booking__isnull=False,
+        booking__is_deleted=False,
+        booking__status=Booking.Status.PENDING,
+    ).count()
     data = {
         "today": today,
         "todays": list(active.filter(start_date__lte=today, end_date__gte=today)),
         "upcoming": list(active.filter(start_date__gt=today, start_date__lte=today + dt.timedelta(days=7))),
+        "pending_requests": pending_requests,
+        "pending_request_count": len(pending_requests),
+        "unread_request_notifications": unread_request_notifications,
     }
     if show_money:
         agg = Payment.objects.filter(date__year=today.year, date__month=today.month).aggregate(

@@ -3,8 +3,14 @@
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
   <div>
-    <h1 class="text-2xl font-semibold">{{ b.customer.name }}</h1>
-    <a class="text-teal-700" href="tel:{{ b.customer.mobile }}">📞 {{ b.customer.mobile }}</a>
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl font-semibold">{{ b.customer.name }}</h1>
+      {% if b.booking_code %}<span class="studio-pill">{{ b.booking_code }}</span>{% endif %}
+    </div>
+    <div class="flex flex-wrap gap-3 text-sm mt-1">
+      <a class="text-teal-700" href="tel:{{ b.customer.mobile }}">📞 {{ b.customer.mobile }}</a>
+      {% if b.submitted_email or b.customer.email %}<a class="text-teal-700" href="mailto:{{ b.submitted_email|default:b.customer.email }}">✉️ {{ b.submitted_email|default:b.customer.email }}</a>{% endif %}
+    </div>
   </div>
   <div class="flex gap-2 text-sm">
     {% if user|can_access:"bookings_edit" %}<a href="{% url 'booking_edit' b.pk %}" class="bg-white border rounded-lg px-4 py-2">✏️ {% trans "Edit" %}</a>{% endif %}
@@ -19,12 +25,15 @@
 </div>
 <div class="grid md:grid-cols-2 gap-4">
   <div class="bg-white rounded-xl shadow p-4 space-y-1 text-sm">
-    <div><span class="px-2 py-0.5 rounded-full text-xs {{ b.status|status_class }}">{{ b.get_status_display }}</span> {% include "bookings/_pay_badge.html" with s=b.pstatus %}</div>
+    <div><span class="px-2 py-0.5 rounded-full text-xs {{ b.status|status_class }}">{{ b.get_status_display }}</span> {% include "bookings/_pay_badge.html" with s=b.pstatus %} <span class="text-xs text-slate-500">· {{ b.get_source_display }}</span></div>
     <div>🏛️ <b>{{ b.hall.name }}</b> · {{ b.get_event_type_display }}</div>
-    <div>📅 {{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %} · {{ b.get_slot_display }}</div>
+    <div>📅 {{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %} · 🕒 {{ b.time_display }}</div>
     {% if b.groom_name or b.bride_name %}<div>💍 {{ b.groom_name }} {% if b.groom_name and b.bride_name %}&amp;{% endif %} {{ b.bride_name }}</div>{% endif %}
     {% if b.guests %}<div>👥 {{ b.guests }} {% trans "Guests" %}</div>{% endif %}
+    <div class="text-xs text-slate-500">📥 {% trans "Submitted" %}: {{ b.created_at|date:"d/m/Y H:i" }}</div>
+    {% if b.additional_requirements %}<div class="text-slate-600 whitespace-pre-line">📋 {{ b.additional_requirements }}</div>{% endif %}
     {% if b.notes %}<div class="text-slate-600">📝 {{ b.notes }}</div>{% endif %}
+    {% if b.reviewed_by %}<div class="text-xs text-slate-500 pt-1">✅ {% trans "Reviewed by" %} {{ b.reviewed_by.username }}{% if b.reviewed_at %} ({{ b.reviewed_at|date:"d/m/Y H:i" }}){% endif %}{% if b.rejection_reason %} · {{ b.rejection_reason }}{% endif %}</div>{% endif %}
   </div>
   <div class="bg-white rounded-xl shadow p-4 text-sm">
     <div class="flex justify-between"><span>{% trans "Total rent" %}</span><b>{{ b.total_rent|inr }}</b></div>
@@ -33,6 +42,22 @@
     <div class="flex justify-between text-lg border-t mt-2 pt-2"><span>{% trans "Balance" %}</span><b class="text-rose-700">{{ b.balance_amt|inr }}</b></div>
   </div>
 </div>
+
+{% if user.is_manager_or_above and b.status == 'pending' or user.is_manager_or_above and b.status == 'tentative' %}
+<div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+  <h2 class="text-base font-semibold mb-2">{% trans "Pending Request Decision" %}</h2>
+  <p class="text-xs text-slate-600 mb-3">{% trans "Approving rechecks hall availability and blocked dates under transaction lock, confirms the booking, and notifies the customer." %}</p>
+  <div class="flex flex-wrap items-end gap-3">
+    <form method="post" action="{% url 'booking_approve' b.pk %}" onsubmit="return confirm('{% trans "Approve and confirm this booking?" %}')">{% csrf_token %}
+      <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-5 py-2.5 text-sm font-semibold">✅ {% trans "Approve Booking" %}</button>
+    </form>
+    <form method="post" action="{% url 'booking_reject' b.pk %}" onsubmit="return confirm('{% trans "Reject this booking request?" %}')" class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">{% csrf_token %}
+      <input type="text" name="reason" maxlength="500" placeholder="{% trans 'Optional rejection reason for customer' %}" class="flex-1 min-w-[180px] border rounded-lg px-3 py-2 text-sm bg-white">
+      <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2.5 text-sm font-semibold">✕ {% trans "Reject Booking" %}</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 
 <div x-data="{lang: '', u(base) { return this.lang ? base + (base.indexOf('?') > -1 ? '&' : '?') + 'lang=' + this.lang : base; }}">
 <div class="mt-4 flex flex-wrap gap-2 text-sm items-center">

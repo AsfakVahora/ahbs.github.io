@@ -1,0 +1,35 @@
+{% extends "customer_base.html" %}{% load i18n %}
+{% block title %}{% trans "Booking Details" %} · {{ booking.booking_code }} · AHBS{% endblock %}
+{% block content %}
+<section class="cp-wrap max-w-4xl">
+  <header class="cp-hero">
+    <div>
+      <span class="studio-eyebrow">{% trans "BOOKING REQUEST" %}</span>
+      <h1>{{ booking.booking_code }}</h1>
+      <p>{% trans "Review the details and current approval status of your request." %}</p>
+    </div>
+    <a href="{% url 'customer_portal' %}" class="studio-btn secondary">{% trans "Back to My Bookings" %}</a>
+  </header>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <article class="cp-card">
+      <h2 class="text-lg font-semibold mb-3">{% trans "Event details" %}</h2>
+      <dl class="grid gap-2 text-sm">
+        <div><dt class="text-slate-500">{% trans "Hall" %}</dt><dd class="font-semibold">{{ booking.hall.name }}</dd></div>
+        <div><dt class="text-slate-500">{% trans "Event type" %}</dt><dd>{{ booking.get_event_type_display }}</dd></div>
+        <div><dt class="text-slate-500">{% trans "Date" %}</dt><dd>{{ booking.start_date|date:"d/m/Y" }}{% if booking.end_date != booking.start_date %} – {{ booking.end_date|date:"d/m/Y" }}{% endif %}</dd></div>
+        <div><dt class="text-slate-500">{% trans "Time slot" %}</dt><dd>{{ booking.get_slot_display }}</dd></div>
+        <div><dt class="text-slate-500">{% trans "Guests" %}</dt><dd>{{ booking.guests }}</dd></div>
+      </dl>
+    </article>
+    <article class="cp-card">
+      <h2 class="text-lg font-semibold mb-3">{% trans "Request status" %}</h2>
+      <p class="mb-3"><span class="cp-badge {% if booking.status == 'confirmed' or booking.status == 'completed' %}cp-badge-available{% elif booking.status == 'pending' %}cp-badge-pending{% elif booking.status == 'rejected' or booking.status == 'cancelled' %}cp-badge-not_available{% else %}cp-badge-blocked{% endif %}">{{ booking.get_status_display }}</span></p>
+      {% if booking.status == 'pending' %}<p class="text-sm text-slate-600">{% trans "Your request is waiting for admin approval." %}</p>{% endif %}
+      {% if booking.status == 'rejected' and booking.rejection_reason %}<p class="text-sm text-red-700"><strong>{% trans "Reason" %}:</strong> {{ booking.rejection_reason }}</p>{% endif %}
+      {% if booking.reviewed_at %}<p class="text-xs text-slate-500 mt-3">{% trans "Reviewed" %}: {{ booking.reviewed_at|date:"d/m/Y H:i" }}</p>{% endif %}
+    </article>
+    {% if booking.additional_requirements %}<article class="cp-card md:col-span-2"><h2 class="text-lg font-semibold mb-2">{% trans "Additional requirements" %}</h2><p class="whitespace-pre-line text-sm text-slate-700">{{ booking.additional_requirements }}</p></article>{% endif %}
+  </div>
+</section>
+{% endblock %}

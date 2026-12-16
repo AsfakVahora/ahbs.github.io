@@ -1,14 +1,52 @@
 {% extends "base.html" %}{% load i18n hb %}
 {% block title %}{% trans "Notifications" %}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-semibold mb-4">🔔 {% trans "Notifications" %}</h1>
-<div class="space-y-2">{% for n in items %}{% with b=n.booking %}
-  <div class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-2 {% if n.overdue %}ring-1 ring-rose-300{% endif %}">
-    <a href="{% url 'booking_detail' b.pk %}" class="block">
-      <div class="font-semibold">{% if n.type == 'event_soon' %}📅 {% if n.days == 0 %}{% trans "Event today" %}{% elif n.days == 1 %}{% trans "Event tomorrow" %}{% else %}{% blocktrans with d=n.days %}Event in {{ d }} days{% endblocktrans %}{% endif %}
-        {% else %}💰 {% if n.overdue %}{% trans "Balance overdue" %}{% else %}{% trans "Balance due soon" %}{% endif %}: {{ n.balance|inr }}{% endif %}</div>
-      <div class="text-sm text-slate-600">{{ b.customer.name }} · {{ b.hall.name }} · {{ b.start_date|date:"d/m/Y" }}</div></a>
-    <a target="_blank" rel="noopener" href="{% if n.type == 'event_soon' %}{% url 'booking_whatsapp' b.pk 'event_reminder' %}{% else %}{% url 'booking_whatsapp' b.pk 'payment_reminder' %}{% endif %}" class="bg-emerald-600 text-white rounded-lg px-3 py-2 text-sm">💬 WhatsApp</a>
-  </div>{% endwith %}
-{% empty %}<div class="bg-white rounded-xl shadow p-10 text-center text-slate-500">✅ {% trans "No reminders right now." %}</div>{% endfor %}</div>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+  <h1 class="text-2xl font-semibold">🔔 {% trans "Notifications" %}</h1>
+  <span class="studio-pill {% if booking_requests %}danger{% else %}olive{% endif %}">{{ booking_requests|length }} {% trans "Pending requests" %}</span>
+</div>
+
+{% if booking_requests %}
+  <section class="mb-6">
+    <h2 class="text-lg font-semibold mb-2">{% trans "Pending Booking Requests" %}</h2>
+    <div class="space-y-2">
+      {% for n in booking_requests %}{% with b=n.booking %}
+        <a href="{% url 'booking_detail' b.pk %}" class="block bg-white rounded-xl shadow p-4 ring-1 ring-amber-300 hover:ring-teal-500 transition">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="font-semibold text-base">📩 {{ n.notification.title }} · {{ b.customer.name }}</div>
+              <div class="text-sm text-slate-600 mt-1">
+                📞 {{ b.customer.mobile }}{% if b.submitted_email or b.customer.email %} · ✉️ {{ b.submitted_email|default:b.customer.email }}{% endif %}
+                · 🏛️ {{ b.hall.name }} · 📅 {{ b.start_date|date:"d/m/Y" }}{% if b.end_date != b.start_date %} – {{ b.end_date|date:"d/m/Y" }}{% endif %} · 🕒 {{ b.time_display }}
+              </div>
+              <div class="text-xs text-slate-500 mt-1">
+                🎉 {{ b.get_event_type_display }} · 👥 {{ b.guests }} {% trans "Guests" %}
+                {% if user.is_manager_or_above and b.total_rent %} · 💰 {{ b.total_rent|inr }}{% endif %}
+                · 📥 {% trans "Submitted" %}: {{ b.created_at|date:"d/m/Y H:i" }}
+              </div>
+            </div>
+            <span class="bg-teal-600 text-white rounded-lg px-3 py-2 text-sm font-semibold shrink-0">{% trans "Review & Decide" %} →</span>
+          </div>
+        </a>
+      {% endwith %}{% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if reminders %}
+  <section>
+    {% if booking_requests %}<h2 class="text-lg font-semibold mb-2">{% trans "Upcoming Event & Payment Reminders" %}</h2>{% endif %}
+    <div class="space-y-2">{% for n in reminders %}{% with b=n.booking %}
+      <div class="bg-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-2 {% if n.overdue %}ring-1 ring-rose-300{% endif %}">
+        <a href="{% url 'booking_detail' b.pk %}" class="block">
+          <div class="font-semibold">{% if n.type == 'event_soon' %}📅 {% if n.days == 0 %}{% trans "Event today" %}{% elif n.days == 1 %}{% trans "Event tomorrow" %}{% else %}{% blocktrans with d=n.days %}Event in {{ d }} days{% endblocktrans %}{% endif %}
+            {% else %}💰 {% if n.overdue %}{% trans "Balance overdue" %}{% else %}{% trans "Balance due soon" %}{% endif %}: {{ n.balance|inr }}{% endif %}</div>
+          <div class="text-sm text-slate-600">{{ b.customer.name }} · {{ b.hall.name }} · {{ b.start_date|date:"d/m/Y" }}</div></a>
+        <a target="_blank" rel="noopener" href="{% if n.type == 'event_soon' %}{% url 'booking_whatsapp' b.pk 'event_reminder' %}{% else %}{% url 'booking_whatsapp' b.pk 'payment_reminder' %}{% endif %}" class="bg-emerald-600 text-white rounded-lg px-3 py-2 text-sm">💬 WhatsApp</a>
+      </div>{% endwith %}{% endfor %}
+    </div>
+  </section>
+{% elif not booking_requests %}
+  <div class="bg-white rounded-xl shadow p-10 text-center text-slate-500">✅ {% trans "No reminders right now." %}</div>
+{% endif %}
 {% endblock %}

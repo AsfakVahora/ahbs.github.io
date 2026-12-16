@@ -797,6 +797,15 @@ msgstr "लिंक की अवधि समाप्त"
 msgid "Lock now"
 msgstr "अभी लॉक करें"
 
+msgid "Mobile number, email, or username"
+msgstr "मोबाइल नंबर, ईमेल या यूज़रनेम"
+
+msgid "Wrong mobile/email/username or password. Please try again."
+msgstr "मोबाइल/ईमेल/यूज़रनेम या पासवर्ड गलत है। फिर कोशिश करें।"
+
+msgid "Login ID"
+msgstr "लॉगिन आईडी"
+
 msgid "New PIN (4 digits)"
 msgstr "नया पिन (4 अंक)"
 
@@ -872,6 +881,23 @@ msgstr "₹ या % में से एक ही उपयोग करें
 
 msgid "What is this PIN for?"
 msgstr "यह पिन किसलिए है?"
+
+msgid "WhatsApp (PDF Receipt)"
+msgstr "WhatsApp (PDF रसीद)"
+
+msgid ""
+"Receipt PDF downloaded. In the WhatsApp chat that opened, attach the "
+"downloaded PDF file manually."
+msgstr ""
+"रसीद PDF डाउनलोड हो गई है। खुली हुई WhatsApp चैट में डाउनलोड की गई PDF फाइल "
+"मैन्युअल रूप से संलग्न करें।"
+
+msgid ""
+"Could not prepare the PDF receipt. Use Download PDF or WhatsApp (text) "
+"instead."
+msgstr ""
+"PDF रसीद तैयार नहीं हो सकी। इसके बजाय Download PDF या WhatsApp (टेक्स्ट) का "
+"उपयोग करें।"
 
 msgid "WhatsApp (receipt image)"
 msgstr "WhatsApp (रसीद इमेज)"

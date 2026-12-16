@@ -27,7 +27,7 @@
       <div class="p-3 flex items-center justify-between gap-2 text-sm">
         <div><b>{{ e.category.display_name }}</b> <span class="text-slate-500">· {{ e.get_mode_display }}</span>
           {% if e.note %}<div class="text-slate-500">{{ e.note }}</div>{% endif %}
-          {% if e.bill %}<a href="{{ e.bill.url }}" target="_blank" class="text-teal-700 underline text-xs">📎 {% trans "Bill" %}</a>{% endif %}</div>
+          {% if e.bill %}<a href="{{ e.bill.url }}" target="_blank" rel="noopener" class="text-teal-700 underline text-xs">📎 {% trans "Bill" %}</a>{% endif %}</div>
         <div class="flex items-center gap-3 shrink-0"><b class="text-amber-700">{{ e.amount|inr }}</b>
           <a href="{% url 'expense_edit' e.pk %}">✏️</a>
           <form method="post" action="{% url 'expense_delete' e.pk %}" onsubmit="return confirm('{% trans "Delete this expense?" %}')">{% csrf_token %}<button class="text-red-600">✕</button></form></div>

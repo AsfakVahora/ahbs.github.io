@@ -3,9 +3,14 @@
 {% block content %}
 <h1 class="text-2xl font-semibold mb-4">{% if expense %}{% trans "Edit expense" %}{% else %}{% trans "Add expense" %}{% endif %}</h1>
 <form method="post" enctype="multipart/form-data" class="bg-white rounded-2xl shadow p-4 md:p-6 grid md:grid-cols-2 gap-4 max-w-3xl">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="md:col-span-2 bg-red-100 text-red-800 rounded-lg p-3 text-sm">{{ form.non_field_errors }}</div>{% endif %}
   {% for field in form %}
     <div class="{% if field.name == 'note' or field.name == 'bill' %}md:col-span-2{% endif %}">
       <label class="block text-sm font-medium mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.name == 'bill' and expense and expense.bill %}
+        <div class="mt-2 text-xs"><a href="{{ expense.bill.url }}" target="_blank" rel="noopener" class="text-teal-700 underline">📎 {% trans "View current bill / receipt" %}</a></div>
+      {% endif %}
+      {% if field.help_text %}<p class="text-xs text-slate-500 mt-1">{{ field.help_text }}</p>{% endif %}
       {% for e in field.errors %}<p class="text-red-600 text-xs mt-1">{{ e }}</p>{% endfor %}
     </div>{% endfor %}
   <div class="md:col-span-2 flex gap-3">

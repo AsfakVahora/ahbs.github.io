@@ -1,0 +1,234 @@
+{% extends "customer_base.html" %}{% load i18n static hb %}
+{% block title %}{% trans "Search Hall Availability" %} · AHBS{% endblock %}
+{% block content %}
+{{ halls_meta|json_script:"cp-halls-meta" }}
+{{ result_payload|json_script:"cp-initial-result" }}
+<script src="{% static 'js/customer-availability.js' %}"></script>
+
+<section class="cp-wrap"
+         x-data="customerAvailability($el)"
+         data-api-url="{% url 'public_availability_api' %}"
+         data-book-url="{% url 'customer_booking_create' %}"
+         data-today="{{ today_iso }}"
+         data-initial-hall="{{ form.hall.value|default:'' }}"
+         data-initial-date="{{ form.date.value|default:'' }}"
+         data-initial-start="{{ form.start_time.value|default:'09:00' }}"
+         data-initial-end="{{ form.end_time.value|default:'21:00' }}"
+         data-label-morning="{% trans 'Morning (06:00–12:00)' %}"
+         data-label-evening="{% trans 'Evening (14:00–22:00)' %}"
+         data-label-full="{% trans 'Full Day (08:00–22:00)' %}"
+         data-err-hall="{% trans 'Please select a hall.' %}"
+         data-err-date="{% trans 'Please select an event date.' %}"
+         data-err-past="{% trans 'Past dates cannot be booked. Please select today or a future date.' %}"
+         data-err-time="{% trans 'End time must be later than start time.' %}"
+         data-err-generic="{% trans 'Unable to check availability. Please try again.' %}">
+
+  <header class="cp-hero">
+    <div>
+      <span class="studio-eyebrow">{% trans "ANAND HALL BOOKING SYSTEM" %}</span>
+      <h1>{% trans "Search Hall Availability" %}</h1>
+      <p>{% trans "Choose your hall, event date, and timing to check live booking status and existing restrictions before submitting a booking request." %}</p>
+    </div>
+    <div class="studio-filter-row">
+      {% if user.is_authenticated and user.is_customer %}
+        <a href="{% url 'customer_portal' %}" class="studio-btn secondary">{% trans "My Booking Requests" %}</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="studio-btn secondary">{% trans "Customer Login" %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="cp-card">
+    <form method="get" action="{% url 'public_availability' %}" @submit.prevent="search()" novalidate>
+      {% if form.errors %}
+        <div class="cp-error-box" role="alert">
+          {% for field in form %}
+            {% for err in field.errors %}<div>{{ field.label }}: {{ err }}</div>{% endfor %}
+          {% endfor %}
+          {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div x-show="clientError" x-cloak class="cp-error-box" role="alert" x-text="clientError"></div>
+
+      <div class="cp-search-grid">
+        <div class="cp-field">
+          <label for="id_hall">{% trans "Select Hall" %}</label>
+          <select id="id_hall" name="hall" x-model="hall" required class="w-full border border-slate-300 rounded-lg px-3 py-3 bg-white">
+            <option value="">{% trans "Select a hall" %}</option>
+            {% for h in halls %}
+              <option value="{{ h.pk }}" {% if form.hall.value|stringformat:"s" == h.pk|stringformat:"s" %}selected{% endif %}>
+                {{ h.name }}{% if h.capacity %} ({{ h.capacity }} {% trans "Guests" %}){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="cp-field">
+          <label for="id_date">{% trans "Event Date" %}</label>
+          <input id="id_date" type="date" name="date" x-model="date" min="{{ today_iso }}"
+                 value="{{ form.date.value|default:'' }}" required
+                 class="w-full border border-slate-300 rounded-lg px-3 py-3 bg-white">
+        </div>
+
+        <div class="cp-field">
+          <label for="id_start_time">{% trans "Start Time" %}</label>
+          <input id="id_start_time" type="time" name="start_time" x-model="startTime"
+                 value="{{ form.start_time.value|default:'09:00' }}" required
+                 class="w-full border border-slate-300 rounded-lg px-3 py-3 bg-white">
+        </div>
+
+        <div class="cp-field">
+          <label for="id_end_time">{% trans "End Time" %}</label>
+          <input id="id_end_time" type="time" name="end_time" x-model="endTime"
+                 value="{{ form.end_time.value|default:'21:00' }}" required
+                 class="w-full border border-slate-300 rounded-lg px-3 py-3 bg-white">
+        </div>
+      </div>
+
+      <div class="cp-presets">
+        <span class="text-xs font-semibold text-slate-500">{% trans "Quick timing:" %}</span>
+        <template x-for="preset in presets" :key="preset.key">
+          <button type="button" class="cp-preset-btn"
+                  :aria-pressed="activePreset === preset.key"
+                  @click="applyPreset(preset)"
+                  x-text="preset.label"></button>
+        </template>
+      </div>
+
+      <div class="cp-actions">
+        <button type="submit" class="studio-btn" :disabled="loading">
+          <span x-show="!loading">{% trans "Search Availability" %}</span>
+          <span x-show="loading" x-cloak>{% trans "Checking…" %}</span>
+        </button>
+        <span class="text-xs text-slate-500">
+          {% trans "Times before 12:00 check Morning slot, times from 12:00 onward check Evening slot, and cross-noon times check Full Day." %}
+        </span>
+      </div>
+    </form>
+  </div>
+
+  <!-- Result Panel (JS interactive + initial SSR parity) -->
+  <template x-if="result">
+    <div class="cp-two-col">
+      <div>
+        <div class="cp-status-card" :class="'cp-status-' + result.status" role="status" aria-live="polite">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="cp-badge" :class="'cp-badge-' + result.status" x-text="result.status_label"></span>
+            <span class="text-sm font-semibold" x-text="result.hall.name + ' · ' + result.event_date + ' (' + result.start_time + '–' + result.end_time + ')'"></span>
+          </div>
+          <p class="text-sm leading-relaxed mb-4" x-text="result.message"></p>
+
+          <div class="flex flex-wrap gap-3 items-center" x-show="result.available">
+            <a :href="derivedBookUrl" class="studio-btn">{% trans "Book This Hall" %}</a>
+            <span class="text-xs opacity-80">{% trans "Final confirmation is subject to admin approval." %}</span>
+          </div>
+
+          <div x-show="!result.available && result.available_slots && result.available_slots.length" class="mt-3 pt-3 border-t border-current/15">
+            <p class="text-xs font-semibold mb-2">{% trans "Other open slots on this date:" %}</p>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="opt in result.available_slots" :key="opt.slot">
+                <button type="button" class="cp-preset-btn" @click="useSlotOption(opt.slot)" x-text="opt.label"></button>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-card">
+          <h2 class="text-lg font-semibold mb-1">{% trans "Restrictions & Blocked Dates for Selected Date" %}</h2>
+          <p class="text-xs text-slate-500 mb-3">{% trans "For privacy, customer names and contact details are never shown." %}</p>
+          <template x-if="result.restrictions && result.restrictions.length">
+            <div class="cp-restriction-list">
+              <template x-for="(item, idx) in result.restrictions" :key="idx">
+                <div class="cp-restriction-row">
+                  <div>
+                    <strong x-text="item.slot_label"></strong>
+                    <div class="text-xs text-slate-500" x-show="item.reason" x-text="item.reason"></div>
+                  </div>
+                  <span class="cp-badge"
+                        :class="item.kind === 'blocked' ? 'cp-badge-blocked' : (item.status === 'pending' ? 'cp-badge-pending' : 'cp-badge-not_available')"
+                        x-text="item.status_label"></span>
+                </div>
+              </template>
+            </div>
+          </template>
+          <p class="text-sm text-slate-500" x-show="!result.restrictions || !result.restrictions.length">
+            {% trans "No existing booking restrictions or blocked dates on this hall for the selected date." %}
+          </p>
+        </div>
+      </div>
+
+      <aside class="cp-card" x-show="selectedHall">
+        <span class="studio-eyebrow">{% trans "SELECTED HALL DETAILS" %}</span>
+        <h2 class="text-xl font-semibold mb-1" x-text="selectedHall?.name"></h2>
+        <p class="text-sm text-slate-500 mb-3" x-text="[selectedHall?.hall_type_label, selectedHall?.location].filter(Boolean).join(' · ')"></p>
+        <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 border">
+            <span class="block text-xs text-slate-500">{% trans "Guest Capacity" %}</span>
+            <strong x-text="(selectedHall?.capacity || 0) + ' {% trans 'Guests' %}'"></strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border">
+            <span class="block text-xs text-slate-500">{% trans "Standard Rate" %}</span>
+            <strong x-text="'₹' + (selectedHall?.rate || '0')"></strong>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-3" x-show="selectedHall?.description" x-text="selectedHall?.description"></p>
+        <div class="cp-facility-list" x-show="selectedHall?.facilities?.length">
+          <template x-for="fac in (selectedHall?.facilities || [])" :key="fac">
+            <span class="cp-facility-chip" x-text="fac"></span>
+          </template>
+        </div>
+      </aside>
+    </div>
+  </template>
+
+  {% if result %}
+    <noscript>
+      <div class="cp-status-card cp-status-{{ result.status }}">
+        <strong>{{ result.status_label }}</strong>
+        <p>{{ result.message }}</p>
+        {% if result.available and book_url %}
+          <a href="{{ book_url }}" class="studio-btn">{% trans "Book This Hall" %}</a>
+        {% endif %}
+      </div>
+    </noscript>
+  {% endif %}
+
+  <!-- Active Halls Directory -->
+  <div class="cp-card">
+    <div class="studio-card-heading">
+      <div>
+        <span class="studio-eyebrow">{% trans "AVAILABLE VENUES" %}</span>
+        <h2>{% trans "Our Halls" %}</h2>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for h in halls %}
+        <article class="border rounded-2xl p-4 bg-white flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-base font-semibold">{{ h.name }}</h3>
+              <span class="studio-pill">{{ h.get_hall_type_display }}</span>
+            </div>
+            {% if h.location %}<p class="text-xs text-slate-500 mb-2">{{ h.location }}</p>{% endif %}
+            <div class="text-sm text-slate-600 mb-2">
+              <strong>{{ h.capacity }}</strong> {% trans "Guests" %} · <strong>{{ h.rate|inr }}</strong>
+            </div>
+            {% if h.description %}<p class="text-xs text-slate-500 mb-2">{{ h.description|truncatechars:120 }}</p>{% endif %}
+            {% if h.facilities %}
+              <div class="cp-facility-list">
+                {% for fac in h.facilities %}<span class="cp-facility-chip">{{ fac }}</span>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <button type="button" class="studio-btn secondary w-full" @click="hall = '{{ h.pk }}'; window.scrollTo({top: 0, behavior: 'smooth'})">
+            {% trans "Select Hall" %}
+          </button>
+        </article>
+      {% empty %}
+        <p class="text-sm text-slate-500">{% trans "No active halls are listed right now." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

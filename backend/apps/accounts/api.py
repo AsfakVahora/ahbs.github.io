@@ -1,14 +1,15 @@
-from apps.accounts.permissions import CapabilityPermission
+from apps.accounts.permissions import CapabilityPermission, IsHallStaff, IsOwner
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import User
-from .permissions import IsOwner
 from .serializers import UserSerializer
 
 
 class MeView(APIView):
+    permission_classes = [IsHallStaff, CapabilityPermission]
+
     @extend_schema(responses=UserSerializer)
     def get(self, request):
         return Response(UserSerializer(request.user).data)

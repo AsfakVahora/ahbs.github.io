@@ -3,7 +3,14 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from apps.accounts.api import MeView, UserViewSet
 from apps.core.api import NotificationsView
-from apps.bookings.api import BookingViewSet, CalendarView, CustomerViewSet, DashboardView, PaymentViewSet
+from apps.bookings.api import (
+    BookingViewSet,
+    CalendarView,
+    CustomerViewSet,
+    DashboardView,
+    PaymentViewSet,
+    PublicAvailabilityView,
+)
 from apps.expenses.api import ExpenseCategoryViewSet, ExpenseViewSet
 from apps.halls.api import HallViewSet
 from apps.reports.views import ReportAPI
@@ -25,5 +32,6 @@ urlpatterns = [
     path("reports/summary/", ReportAPI.as_view(), name="api_report"),
     path("notifications/", NotificationsView.as_view(), name="api_notifications"),
     path("calendar/", CalendarView.as_view(), name="api_calendar"),
+    path("public/availability/", PublicAvailabilityView.as_view(), name="public_availability_api"),
     path("", include(router.urls)),
 ]
